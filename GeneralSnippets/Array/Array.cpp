@@ -18,16 +18,17 @@ namespace {
 
     void array_01() {
 
-        // initialization variants
-        [[maybe_unused]] std::array<int, 5> array1;
+        // several variants how to initialize an array
+        [[maybe_unused]]
+        std::array<int, 5> arr1;                      // elements are uninitialized (indeterminate values)!
 
-        std::array<int, 5> array2{};
+        std::array<int, 5> arr2{};                    // all elements are zero
 
-        std::array<int, 5> array3{ 1, 2, 3, 4, 5 };     // aggregate  initialization
+        std::array<int, 5> arr3{ 1, 2, 3, 4, 5 };     // aggregate initialization (direct-list-initialization)
 
-        std::array<int, 5> array4 = { 1, 2, 3, 4, 5 };  // initializer list
+        std::array<int, 5> arr4 = { 1, 2, 3, 4, 5 };  // aggregate initialization (copy-list-initialization)
 
-        std::array array5 = { 1, 2, 3, 4, 5 };          // CTAD - type is deduced to std::array<int, 5>
+        std::array arr5 = { 1, 2, 3, 4, 5 };          // CTAD - type is deduced to std::array<int, 5>
     }
 
     // -------------------------------------------------------------------
@@ -35,13 +36,13 @@ namespace {
 
     void array_02() {
 
-        std::array<int, 5> array;
+        std::array<int, 5> arr;
 
-        array = { 1, 2, 3, 4, 5 };       // assignment with move-assignmenet operator
+        arr = { 1, 2, 3, 4, 5 };       // assignment with move-assignment operator
 
-        array = { 9, 8, 7 };             // assignment with move-assignmenet operator, remaining elements are set to zero!
+        arr = { 9, 8, 7 };             // assignment with move-assignment operator, remaining elements are set to zero!
 
-        // array = { 0, 1, 2, 3, 4, 5 }; // doesn't compile, too many elements in initializer list!
+        // arr = { 0, 1, 2, 3, 4, 5 }; // doesn't compile, too many elements in initializer list!
     }
 
     // -------------------------------------------------------------------
@@ -52,28 +53,32 @@ namespace {
         // Exception handling:
         // 'at' does bounds checking, is therefore slower - but safer.
         // subscript operator [] does not do any bounds-checking:
-        // If an invalid index is provided, unexpected behaviour will happen.
+        // If an invalid index is provided, undefined behaviour will happen.
 
         // use subscript operator to access array, works like you would expect
-        std::array<int, 5> array { 1, 2, 3, 4, 5 };
-        std::println("{}", array[3]);
+        std::array<int, 5> arr{ 1, 2, 3, 4, 5 };
+        std::println("{}", arr[3]);
+
+        // or
+        std::println("{}", std::get<3>(arr));    // ok
+        // std::println("{}", std::get<5>(arr)); // doesn't compile
 
         // undefined behaviour
-        //std::println("{}", array[5]);
+        //std::println("{}", arr[5]);
 
         // valid index
-        array.at(2) = 33;
+        arr.at(2) = 33;
 
         // invalid index
         try {
-            array.at(9) = 10;
+            arr.at(9) = 10;
         }
         catch (const std::out_of_range&)
         {
             std::println("Wrong index used!");
         }
 
-        for (auto elem : array) {
+        for (auto elem : arr) {
             std::print("{} ", elem);
         }
         std::println();
@@ -82,22 +87,22 @@ namespace {
     // -------------------------------------------------------------------
     // passing std::array as parameter
 
-    static void print(const std::array<int, 5>& array) {
-        std::println("Length: {}", array.size());
+    void print(const std::array<int, 5>& arr) {
+        std::println("Length: {}", arr.size());
     }
 
     template<typename T, std::size_t Length>
-    void print(const std::array<T, Length>& array) {
-        std::println("Length: {}", array.size());
+    void print(const std::array<T, Length>& arr) {
+        std::println("Length: {}", arr.size());
     }
 
     void array_04() {
 
-        std::array<int, 5> array1 = { 1, 2, 3, 4, 5 };
-        print(array1);
+        std::array<int, 5> arr1 = { 1, 2, 3, 4, 5 };
+        print(arr1);
 
-        std::array<int, 10> array2 = { 1, 2, 3, 4, 5, 6, 7, 8, 9, 10 };
-        print(array2);
+        std::array<int, 10> arr2 = { 1, 2, 3, 4, 5, 6, 7, 8, 9, 10 };
+        print(arr2);
     }
 
     // -------------------------------------------------------------------
@@ -105,17 +110,18 @@ namespace {
 
     void array_05() {
 
-        std::array<int, 5> array { 1, 2, 3, 4, 5 };
+        std::array<int, 5> arr{ 1, 2, 3, 4, 5 };
 
-        for (auto elem : array) {
+        // range-based for loop
+        for (auto elem : arr) {
             std::println("{}", elem);
         }
 
-        std::println("front:{}", array.front());
-        std::println("back: {}", array.back());
+        std::println("front: {}", arr.front());
+        std::println("back:  {}", arr.back());
 
-        array.fill(123);
-        for (auto elem : array) {
+        arr.fill(123);
+        for (auto elem : arr) {
             std::println("{}", elem);
         }
         std::println();
@@ -127,7 +133,7 @@ namespace {
     void array_06() {
 
         // multidimensional std::array
-        std::array<std::array<int, 3>, 3> array {
+        std::array<std::array<int, 3>, 3> arr{
             {
                 { 1, 2, 3 },
                 { 4, 5, 6 },
@@ -135,19 +141,28 @@ namespace {
             }
         };
 
-        for (std::size_t i{}; i != array.size(); i++) {
-            for (std::size_t j{}; j != array[0].size(); j++) {
-                std::print("{} ", array[i][j]);
+        for (std::size_t i{}; i != arr.size(); i++) {
+            for (std::size_t j{}; j != arr[0].size(); j++) {
+                std::print("{} ", arr[i][j]);
+            }
+            std::println();
+        }
+
+        // or
+
+        for (const auto& row : arr) {
+            for (int elem : row) {
+                std::print("{} ", elem);
             }
             std::println();
         }
     }
 
-    static void display(const std::array<std::array<int, 3>, 3>& array) {
+    void display(const std::array<std::array<int, 3>, 3>& arr) {
 
-        for (std::size_t i{}; i != 3; i++) {
-            for (std::size_t j{}; j != 3; j++) {
-                std::print("{} ", array[i][j]);
+        for (const auto& row : arr) {
+            for (int elem : row) {
+                std::print("{} ", elem);
             }
             std::println();
         }
@@ -156,7 +171,7 @@ namespace {
     void array_07() {
 
         // passing a multidimensional std::array to another function
-        std::array<std::array<int, 3>, 3> array
+        std::array<std::array<int, 3>, 3> arr
         {
             {
                 { 11, 12, 13 },
@@ -165,7 +180,7 @@ namespace {
             }
         };
 
-        display(array);
+        display(arr);
     }
 
     // -------------------------------------------------------------------
@@ -173,15 +188,15 @@ namespace {
 
     class Employee {
     public:
-        std::size_t m_id;
+        std::size_t m_id{};
         std::string m_name;
         std::string m_role;
-        std::size_t m_phone;
+        std::size_t m_phone{};
 
-        Employee() : Employee{ 0, "", "", 0 } {}
+        Employee() = default;
 
-        Employee(std::size_t id, const std::string& name, const std::string& role, std::size_t phone)
-            : m_id{ id }, m_name{ name }, m_role{ role }, m_phone{ phone }
+        Employee(std::size_t id, std::string name, std::string role, std::size_t phone)
+            : m_id{ id }, m_name{ std::move(name) }, m_role{ std::move(role) }, m_phone{ phone }
         {}
     };
 
@@ -204,24 +219,24 @@ namespace {
     }
 
     // -------------------------------------------------------------------
-    // assignment - comparison C-style array with std::string
+    // assignment - comparison C-style array with std::array
 
     void array_09() {
 
         /* C-style array
         */
 
-        std::string cArray[4] = { "the", "quick", "brown", "fox" };
+        std::string ca[4] = { "the", "quick", "brown", "fox" };
 
         // copying via operator= isn't supported:
         // array type 'std::string [4]' is not assignable
         std::string other[4];
-        // other = cArray;  
+        // other = ca;  
 
         // algorithm std::copy works
         std::copy(
-            std::begin(cArray),
-            std::end(cArray),
+            std::begin(ca),
+            std::end(ca),
             std::begin(other)
         );
 
@@ -229,14 +244,14 @@ namespace {
 #pragma warning(disable : 5056)
 
         // Worse: operator== compiles, but does the "wrong" thing: address comparison!
-        bool isEqual = (cArray == other);
+        bool isEqual = (ca == other);
 
 #pragma warning(pop)
 
         // works as expected - need to use a standard algorithm
         isEqual = std::equal(
-            std::begin(cArray),
-            std::end(cArray),
+            std::begin(ca),
+            std::end(ca),
             std::begin(other),
             std::end(other)
         );
@@ -247,18 +262,18 @@ namespace {
         /* std::array
         */
 
-        std::array<std::string, 4> array{ "the", "quick", "brown", "fox" };
+        std::array<std::string, 4> arr{ "the", "quick", "brown", "fox" };
 
         // copying via operator= is supported ... in linear time
         std::array<std::string, 4> other;
-        other = array;
+        other = arr;
 
         // operator== compiles and does expected value comparison of all array elements!
-        bool isEqual = (array == other);
+        bool isEqual = (arr == other);
     }
 
     // -------------------------------------------------------------------
-    // returning an array - comparison C-style array with std::string
+    // returning an array - comparison C-style array with std::array
 
     // returning a C-style
 
@@ -269,7 +284,7 @@ namespace {
 // #pragma warning(error : 4172)
 
     // returning address of local variable or temporary C style array:
-    // compiles, but is false
+    // compiles, but using the result is undefined behaviour
 
     static int* createClassicArray()
     {
@@ -306,34 +321,34 @@ namespace {
 
         // type is deduced to std::array<char, 13>
         // Note: see std::array above
-        auto array1{ std::to_array("Hello C++ 20") };
+        auto arr1{ std::to_array("Hello C++ 20") };
 
         // type is deduced to std::array<char, 13>
         // Note: see std::array above
-        auto array2{ std::to_array<const char>("Hello C++ 20") };
+        auto arr2{ std::to_array<const char>("Hello C++ 20") };
 
         // type is deduced to std::array<int, 5>
-        auto array3{ std::to_array({ 1, 2, 3, 4, 5 }) };
+        auto arr3{ std::to_array({ 1, 2, 3, 4, 5 }) };
 
         // type is deduced to std::array<long, 5>
-        auto array4{ std::to_array<long>({ 1, 2, 3, 4, 5 }) };
+        auto arr4{ std::to_array<long>({ 1, 2, 3, 4, 5 }) };
 
         // type is deduced to std::array<int, 5>
         int intNumbers[] { 1, 2, 3, 4, 5 };
-        auto array5{ std::to_array(intNumbers) };
+        auto arr5{ std::to_array(intNumbers) };
     }
 
     // -------------------------------------------------------------------
     // std::span
 
     // demonstrating printArray with pointer parameter
-    static void printArray(const int* array, std::size_t size) {
+    void printArray(const int* arr, std::size_t size) {
 
         std::println("Number of elements: {}", size);
 
         // note: range-based loop doesn't work for pointers
         for (std::size_t i{}; i != size; ++i) {
-            std::println("{} ", array[i]);
+            std::println("{} ", arr[i]);
         }
         std::println();
     }
@@ -341,7 +356,7 @@ namespace {
     void array_30() {
 
         int carr[]{ 1, 2, 3, 4, 5 };
-        printArray(carr, 5);
+        printArray(carr, std::size(carr));
 
         std::array arr{ 6, 7, 8, 9, 10 };
         printArray(arr.data(), arr.size());
@@ -353,10 +368,10 @@ namespace {
     // --------------------------------------------------------------------
     // demonstrating printArray with std::span parameter
 
-    static void printArray(std::span<int> values) {
+    void printArray(std::span<int> values) {
 
         std::println("Number of elements: {}", values.size());
-        std::println("Size of span:       {}", values.size_bytes());
+        std::println("Size in bytes:      {}", values.size_bytes());
 
         // range-based loop works now
         for (auto elem : values) {
@@ -376,20 +391,16 @@ namespace {
         std::vector<int> vec{ 1, 3, 5, 7, 9 };
         printArray(vec);
 
-        //int carr[]{ 1, 2, 3, 4, 5 };
-        //printArray(std::span{ carr });
-
-        //std::array arr{ 6, 7, 8, 9, 10 };
-        //printArray(std::span{ arr });
-
-        //std::vector vec{ 1, 3, 5, 7, 9 };
-        //printArray(std::span{ vec });
+        // or
+        printArray(std::span{ carr });
+        printArray(std::span{ arr });
+        printArray(std::span{ vec });
     }
 
     // --------------------------------------------------------------------
     // demonstrating std::span with const type
 
-    static void printArrayConst(std::span<const int> values) {
+    void printArrayConst(std::span<const int> values) {
 
         std::println("Number of elements: {}", values.size());
         std::println("Size of span:       {}", values.size_bytes());
@@ -404,11 +415,11 @@ namespace {
 
         std::vector vec{ 1, 2, 3, 4, 5 };
 
-        std::span<int> sp{ vec };   // non-owning container
+        std::span<int> sp{ vec };   // non-owning view
 
         printArray(sp);
 
-        vec.push_back(6);
+        vec.push_back(6);           // invalidates sp!
 
         printArray(sp);    
         printArray(vec);

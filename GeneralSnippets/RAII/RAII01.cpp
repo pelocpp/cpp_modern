@@ -13,8 +13,8 @@ namespace {
     class RAII {
     public:
         // c'tor
-        explicit RAII(TFinalizer&& finalizer)
-            : m_finalizer{ std::forward<TFinalizer>(finalizer) }
+        explicit RAII(TFinalizer finalizer)
+            : m_finalizer{ std::move(finalizer) }
         {
         }
 
@@ -23,9 +23,12 @@ namespace {
             m_finalizer();
         }
 
-        // prevent copy semantics
+        // prevent copy / move semantics
         RAII(const RAII&) = delete;
         RAII& operator= (const RAII&) = delete;
+
+        RAII(RAII&&) = delete;
+        RAII& operator= (RAII&&) = delete;
 
     private:
         TFinalizer m_finalizer;
@@ -35,9 +38,6 @@ namespace {
     {
         {
             Dummy* ptr = new Dummy{ 1 };
-            if (ptr == nullptr) {
-                return;
-            }
 
             RAII raii{ [&] { delete ptr; } };
         }
@@ -50,11 +50,9 @@ namespace {
         // test RAII idiom upon a loop break
         do {
             Dummy* ptr = new Dummy{ 1 };
-            if (ptr == nullptr) {
-                break;
-            }
 
             RAII raii{ [&] { delete ptr; } };
+
             break;
         } while (false);
 
@@ -66,11 +64,9 @@ namespace {
         // test RAII idiom upon exception being thrown
         try {
             Dummy* ptr = new Dummy{ 1 };
-            if (ptr == nullptr) {
-                return;
-            }
 
             RAII raii{ [&] { delete ptr; } };
+
             throw 99;
         }
         catch (int n) {
@@ -87,9 +83,9 @@ namespace {
 
         {
             Dummy* ptr1 = new Dummy{ 1 };
-            Dummy* ptr2 = new Dummy{ 2 };
-
             RAII raii1{ [&] { delete ptr1; } };
+
+            Dummy* ptr2 = new Dummy{ 2 };
             RAII raii2{ [&] { delete ptr2; } };
         }
 
@@ -100,23 +96,27 @@ namespace {
     class RAIIContainer
     {
     public:
-        RAIIContainer(TFinalizer&& finalizer) 
-            : m_raii{ std::forward<TFinalizer>(finalizer) } 
+        explicit RAIIContainer(TFinalizer finalizer)
+            : m_finalizer{ std::move(finalizer) }
         {}
 
     private:
-        RAII<TFinalizer> m_raii;
+        RAII<TFinalizer> m_finalizer;
     };
 
-    static void raii_05()
+    void raii_05()
     {
         Dummy* ptr = new Dummy{ 1 };
-        if (ptr == nullptr) {
-            return;
-        }
 
         {
-            RAIIContainer cont{ [&] { delete ptr; } };
+            RAIIContainer cont{ [&] { delete ptr; } };   // anonymous cleanup lambda
+        }
+
+        ptr = new Dummy{ 2 };
+
+        {
+            auto cleanup = [&] { delete ptr; };          // named cleanup lambda
+            RAII raii{ cleanup };
         }
 
         std::cout << "Done." << std::endl;

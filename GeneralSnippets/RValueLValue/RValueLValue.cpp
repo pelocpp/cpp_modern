@@ -58,17 +58,17 @@ namespace {
         int a = 2;
         int b = 3;
 
-        int& ri = a;          // works: (lvalue) reference to a (named) variable
+        int& ri = a;          // Ok: lvalue reference binds to an lvalue
 
-        // int& i = 123;      // invalid: (lvalue) reference to a constant
+        // int& i = 123;      // error: non-const lvalue reference cannot bind to an rvalue
 
-        int&& i = 123;        // works: (rvalue) reference to a constant
+        int&& i = 123;        // Ok: binds to a temporary initialized from the literal
 
-        const int& j = 123;   // works: const references binds to everything
+        const int& j = 123;   // Ok: const lvalue reference binds to lvalues and rvalues
 
-        // int& k = a + b;    // invalid: (lvalue) reference to a temporary object
+        // int& k = a + b;    // error: a + b is an rvalue (prvalue)
 
-        int&& k = a + b;      // works: (rvalue) reference to a temporary object
+        int&& k = a + b;      // Ok: rvalue reference binds to an rvalue
     }
 }
 
