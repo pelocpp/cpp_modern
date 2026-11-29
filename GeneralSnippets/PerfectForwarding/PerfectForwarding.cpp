@@ -53,15 +53,15 @@ namespace {
     template <typename T, typename U>
     void foo(T&& arg1, U&& arg2)
     {
-        // Beobachte den Inhalt der beiden Parameter 'arg1' und 'arg2'
+        // Observe the contents of the two parameters 'arg1' and 'arg2'
 
-        // T obj1 = std::forward<T>(arg1);
+        // T obj1 = std::forward<T>(arg1);                         // move
         // vs
-        T obj1 = arg1;
+        T obj1 = arg1;                                             // copy
         std::println("[{}]", arg1);
 
-        U obj2 = std::forward<U>(arg2);
-        std::println("[{}]", arg2);
+        U obj2 = std::forward<U>(arg2);                            // binds only a reference to s
+        std::println("[{}]", arg2);                                // there is neither a copy nor a move executed; this is valid, though perhaps slightly surprising.
     }
 
     void forwarding_perfect_second_example()
