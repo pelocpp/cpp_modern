@@ -109,13 +109,12 @@ Kurz gesagt: Monadische Funktionen machen Quellcode funktionaler und weniger feh
 56:     for (std::size_t id : { 0, 1, 2, 3, 4, 5 }) {
 57: 
 58:         auto domain = domainOf(id).or_else([] {
-59:             std::println("  >>> no valid domain found");
-60:             return std::optional<std::string>{};
-61:         });
-62: 
-63:         std::println("{}: {}", id, domain.value_or("<none>"));
-64:     }
-65: }
+59:             return std::optional<std::string>{};
+60:         });
+61: 
+62:         std::println("{}: {}", id, domain.value_or("<none>"));
+63:     }
+64: }
 ```
 
 *Ausgabe*:

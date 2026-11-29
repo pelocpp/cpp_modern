@@ -13,7 +13,7 @@ namespace {
         std::any a{ 1 };
         
         {
-            const std::string& type{ a.type().name() };
+            const char* type{ a.type().name() };
             auto value{ std::any_cast<int>(a) };
             std::println("Value: {} / Type: {}", value, type);
         }
@@ -21,16 +21,15 @@ namespace {
         a = 3.14;
 
         {
-            const std::string& type{ a.type().name() };
+            const char* type{ a.type().name() };
             auto value{ std::any_cast<double>(a) };
             std::println("Value: {} / Type: {}", value, type);
         }
 
-
         a = true;
 
         {
-            const std::string& type{ a.type().name() };
+            const char* type{ a.type().name() };
             auto value{ std::any_cast<bool>(a) };
             std::println("Value: {} / Type: {}", value, type);
         }
@@ -39,7 +38,7 @@ namespace {
         try
         {
             a = 1;
-            auto value{ std::any_cast<float>(a) };
+            auto value{ std::any_cast<float>(a) };  // any_cast needs the exact stored type
         }
         catch (const std::bad_any_cast & e)
         {
@@ -51,7 +50,7 @@ namespace {
 
         if (a.has_value())
         {
-            const std::string& type{ a.type().name() };
+            const char* type{ a.type().name() };
             auto value{ std::any_cast<int>(a) };
             std::println("Value: {} / Type: {}", value, type);
         }
@@ -66,8 +65,9 @@ namespace {
 
         // pointer to contained data
         a = 1;
-        int* i = std::any_cast<int>(&a);
-        std::println("{}", *i);
+        if (int* i{ std::any_cast<int>(&a) }) {     // pointer form of any_cast returns nullptr on a type mismatch
+            std::println("{}", *i);
+        }
     }
 
     void any_02()
@@ -87,12 +87,11 @@ namespace {
     void any_03()
     {
         Row row1{ 1, 2, 3  };
-        Row row2{ '1',  std::string{"ABC"}, 99.99 };
+        Row row2{ '!',  std::string{"ABC"}, 99.99 };
         Row row3{ true, 123, false  };
 
         std::vector<Row> mySheet{ };
 
-        // note: conversion to base class 'std::tuple<std::any, std::any, std::any>'
         mySheet.push_back(row1);
         mySheet.push_back(row2);
         mySheet.push_back(row3);
@@ -114,10 +113,11 @@ namespace {
             return std::to_string(std::any_cast<double>(var));
         }
         else if (var.type() == typeid (bool)) {
-            return std::to_string(std::any_cast<bool>(var));
+            return (std::any_cast<bool>(var)) ? "true" : "false";
         }
         else if (var.type() == typeid (char)) {
-            return std::to_string(std::any_cast<char>(var));
+            char ch{ std::any_cast<char>(var) };
+            return std::string{ ch };
         }
         else if (var.type() == typeid (std::string)) {
             return std::any_cast<std::string>(var);
@@ -132,29 +132,30 @@ namespace {
         // array with three instances of std::any (note: brace elision)
         const std::array<std::any, 3> many
         { 
-            std::any{ 42 },                   // int
-            std::any{ 1.23 },                 // double
-            std::any{ std::string{"Hello"} }  // std::string
+            123,                    // int
+            1.23,                   // double
+            std::string{ "Hello" }  // std::string
         };
 
-        // use random access on the container elements.
-        auto n{ std::any_cast<int>(many[0]) };
-        auto f{ std::any_cast<double>(many[1]) };
-        auto s{ std::any_cast<std::string>(many[2]) };
+        // retrieve the container elements using random access 
+        auto n       { std::any_cast<int>(many[0]) };
+        auto f       { std::any_cast<double>(many[1]) };
+        const auto& s{ std::any_cast<std::string>(many[2]) };   // prevent copy of string
 
-        // query the container size
-        const std::size_t size = many.size();
+        std::println("n: {}", n);
+        std::println("f: {}", f);
+        std::println("s: {}", s);
 
         // iterate container with an algorithm and execute a member function
-        bool hasValues{ std::all_of (
+        bool allHaveValues{ std::all_of (
             many.cbegin(),
             many.cend(),
             [] (const auto& a) -> bool {
                 return a.has_value();
             }
-        ) };
+        )};
 
-        if (hasValues) {
+        if (allHaveValues) {
             std::println("All std::any objects contain a value.");
         }
     }

@@ -15,17 +15,17 @@ namespace {
     // =================================================================================
     // Introduction
 
-    void optional_01_standard_creation() {
+    void optional_01() {
 
         std::optional<int> someValue{ 123 };
 
         if (someValue.has_value()) {
-            std::println("Value: {}", someValue.value());
+            std::println("Value: {}", someValue.value());   // value() throws std::bad_optional_access on an empty optional (!)
         }
 
         if (someValue) {
             // providing an interface similar to smart pointers
-            std::println("Value: {}", *someValue);
+            std::println("Value: {}", *someValue);          // * and -> are undefined behavior on an empty optional (!)
         }
 
         someValue = std::nullopt;
@@ -38,30 +38,30 @@ namespace {
         }
     }
 
-    void optional_02_more_creation_options() {
+    void optional_02() {
 
-        // direct:
-        std::optional<int> oInt(10);
-        std::optional oIntDeduced(10); // deduction guides
+        // direct
+        std::optional<int> oInt{ 10 };
+        std::optional oIntDeduced{ 10 };    // type deduction rules
 
         // make_optional
-        auto optDouble = std::make_optional(3.0);
-        auto optComplex = std::make_optional<std::complex<double>>(3.0, 4.0);
+        auto optDouble{ std::make_optional(3.0) };
+        auto optComplex{ std::make_optional<std::complex<double>>(3.0, 4.0) };
 
         // in_place
         std::optional<std::complex<double>> optComplex2{ std::in_place, 3.0, 4.0 };
 
-        // will call vector with direct init of {1, 2, 3}
-        std::optional<std::vector<int>> oVec{ std::in_place,{ 1, 2, 3 } };
+        // constructs the vector in place, using its std::initializer_list constructor
+        std::optional<std::vector<int>> oVec{ std::in_place, { 1, 2, 3 } };
 
-        std::optional<std::string> jack{ "Jack" };
-        std::println("{}", jack.value());            // OK: contains a value
+        std::optional<std::string> nickname{ "Jack" };
+        std::println("{}", nickname.value());            // Ok: contains a value
 
-        jack.reset(); // now empty
+        nickname.reset(); // now empty
 
         try
         {
-            std::println("{}", jack.value());        // no value exists
+            std::println("{}", nickname.value());        // no value exists
         }
         catch (const std::bad_optional_access&)
         {
@@ -78,19 +78,17 @@ namespace {
         std::optional<std::string> m_phone;
 
     public:
-        Contact() : m_phone{ std::nullopt } {}
-
         void setPhone(const std::string& phone) { m_phone = phone; }
 
-        std::optional<std::string> getPhone() { return m_phone; }
+        const std::optional<std::string>& getPhone() const { return m_phone; }
     };
 
-    void optional_03_with_methods() {
+    void optional_03() {
 
-        Contact contact{};
+        Contact contact;
 
-        if (contact.getPhone()) {
-            std::println("Number: {}", contact.getPhone().value());
+        if (const auto& phone = contact.getPhone()) {
+            std::println("Number: {}", phone.value());
         }
         else {
             std::println("No Number found!");
@@ -98,8 +96,8 @@ namespace {
 
         contact.setPhone("123456789");
 
-        if (contact.getPhone()) {
-            std::println("Number: {}", *contact.getPhone());
+        if (const auto& phone = contact.getPhone()) {
+            std::println("Number: {}", phone.value());
         }
         else {
             std::println("No Number found!");
@@ -118,7 +116,7 @@ namespace {
         return std::nullopt;
     }
 
-    void optional_04_value_or() {
+    void optional_04() {
 
         auto result{ divide(1.0, 3.0) };
 
@@ -142,11 +140,12 @@ namespace {
         // to use either the result or a default value
 
         result = divide(1.0, 1.0);
-
         const double defaultValue{};
-
-        auto value = result.value_or(defaultValue);
-
+        auto value{ result.value_or(defaultValue) };
+        std::println("Result (or default value): {}", value);
+    
+        result = divide(1.0, 0.0);
+        value = result.value_or(defaultValue);
         std::println("Result (or default value): {}", value);
     }
 
@@ -192,7 +191,7 @@ namespace {
             s.begin(),
             s.end(),
             s.begin(),
-            [](unsigned char c) { return std::tolower(c); }
+            [](unsigned char c) { return static_cast<char>(std::tolower(c)); }
         );
 
         return s;
@@ -206,13 +205,12 @@ namespace {
             .transform(toLower);                                     // std::string -> std::string, re-wrapped
     }
 
-    void optional_05_monadic()
+    void optional_05()
     {
         for (std::size_t id : { 0, 1, 2, 3, 4, 5 }) {
 
             auto domain = domainOf(id).or_else(
                 [] () -> std::optional<std::string> {
-                     std::println("  >>> no valid domain found");
                      return std::nullopt;
                 }
             );
@@ -224,11 +222,11 @@ namespace {
 
 void main_optional()
 {
-    optional_01_standard_creation();
-    optional_02_more_creation_options();
-    optional_03_with_methods();
-    optional_04_value_or();
-    optional_05_monadic();
+    optional_01();  // standard creation
+    optional_02();  // more creation options
+    optional_03();  // usage as a return type of a method
+    optional_04();  // has_value(), value() and value_or()
+    optional_05();  // demonstration of the monadic interface
 }
 
 // =====================================================================================
