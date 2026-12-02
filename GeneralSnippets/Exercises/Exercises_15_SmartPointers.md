@@ -396,7 +396,7 @@ Child (John) passes away.
 Wichtig an dieser Aufgabe sind die Entwurfsentscheidungen:
 
   * Sollten `std::shared_ptr<>`- oder `std::unique_ptr<>`-Klassen zum Einsatz kommen?
-  * Liegt ein Zyklenproblem vor. Und wenn ja, wie kann es behoben werden?
+  * Liegt ein Zyklenproblem vor? Und wenn ja, wie kann es behoben werden?
 
 ---
 
