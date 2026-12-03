@@ -66,7 +66,7 @@ namespace {
         {
             // std::get returns a reference, so you can change the value:
 
-            std::get<std::string>(var) += std::string{ " World" };
+            std::get<std::string>(var) += " World";
             std::println("{} - Value: {}", var.index(), std::get<std::string>(var));
         }
     }
@@ -74,19 +74,6 @@ namespace {
     // -------------------------------------------------------------------
 
     void variant_02() {
-
-        using Value = std::variant<std::monostate, int, double, std::string>;  // std::monostate == nil
-
-        Value value;
-
-        if (value.index() == 0) {
-            std::println("No value present ...");
-        }
-    }
-
-    // -------------------------------------------------------------------
-
-    void variant_03() {
 
         std::variant<int, double, std::string> var;
 
@@ -96,13 +83,27 @@ namespace {
         result = std::holds_alternative<int>(var);         // true
 
         var = std::string{ "Hello" };
-        result = std::holds_alternative<int>(var);         // false, int was overwritten
+        result = std::holds_alternative<int>(var);         // false, the int was replaced
         
         var = 123.456;
-        result = std::holds_alternative<double>(var);      // true, v is now double
+        result = std::holds_alternative<double>(var);      // true, var is now double
     }
         
         
+    // -------------------------------------------------------------------
+
+    void variant_03() {
+
+        // std::monostate is an empty placeholder type that makes a variant default-constructible
+        using Value = std::variant<std::monostate, int, double, std::string>;
+
+        Value value;
+
+        if (std::holds_alternative<std::monostate>(value)) {
+            std::println("No value present ...");
+        }
+    }
+
     // -------------------------------------------------------------------
 
     void variant_04() {
@@ -113,13 +114,30 @@ namespace {
 
         std::println("{} - Value: {}", var.index(), std::get<std::string>(var));
 
+        // rely on exception being thrown
         try
         {
             double d = std::get<double>(var);
-            std::println("double! ", d);
+            std::println("double: {}", d);
         }
-        catch (std::bad_variant_access&)
+        catch (const std::bad_variant_access&)
         {
+            std::println("Variant doesn't hold a double at this moment ...");
+        }
+
+        // same example without exception handling, by type
+        if (double* pd = std::get_if<double>(&var)) {
+            std::println("double: {}", *pd);
+        }
+        else {
+            std::println("Variant doesn't hold a double at this moment ...");
+        }
+
+        // same example without exception handling, by index
+        if (auto* pd = std::get_if<1>(&var)) {
+            std::println("double: {}", *pd);
+        }
+        else {
             std::println("Variant doesn't hold a double at this moment ...");
         }
 
@@ -152,15 +170,15 @@ namespace {
     class Visitor
     {
     public:
-        void operator() (int n) {
+        void operator() (int n) const {
             std::println("int: {}", n);
         }
 
-        void operator() (double f) {
+        void operator() (double f) const {
             std::println("double: {}", f);
         }
 
-        void operator() (const std::string& s) {
+        void operator() (const std::string& s) const {
             std::println("const std::string&: {}", s);
         }
     };
@@ -190,18 +208,18 @@ namespace {
         auto visitor = [](const auto& elem) {
 
             using ElemType = decltype (elem);
-            using ElemTypeWithoutRef = std::remove_reference<ElemType>::type;
-            using ElemTypeWithoutRefAndConst = std::remove_const_t<ElemTypeWithoutRef>;
+            using ElemTypeWithoutRef = typename std::remove_reference<ElemType>::type;
+            using ElemTypeWithoutRefAndConst = typename std::remove_const_t<ElemTypeWithoutRef>;
 
-            if constexpr (std::is_same<ElemTypeWithoutRefAndConst, int>::value == true)
+            if constexpr (std::is_same<ElemTypeWithoutRefAndConst, int>::value)
             {
                 std::println("=> int: {}", elem);
             }
-            else if constexpr (std::is_same<ElemTypeWithoutRefAndConst, double>::value == true)
+            else if constexpr (std::is_same<ElemTypeWithoutRefAndConst, double>::value)
             {
                 std::println("=> double: {}", elem);
             }
-            else if constexpr (std::is_same<ElemTypeWithoutRefAndConst, std::string>::value == true)
+            else if constexpr (std::is_same<ElemTypeWithoutRefAndConst, std::string>::value)
             {
                 std::println("=> std::string: {}", elem);
                 std::size_t len = elem.length();
@@ -228,25 +246,25 @@ namespace {
 
         std::vector<std::variant<int, long, long long, float, double>> vec
         {
-            100, 200l, 300ll, 400.5f, 500.5 
+            100, 200L, 300LL, 400.5F, 500.5 
         };
 
         // display each value
-        std::println("Values:      ");
+        std::print("Values: ");
         for (const auto& var : vec) {
             std::visit([](const auto& n) { std::print("{} ", n); }, var);
         }
         std::println();
 
         // display each type
-        std::println("Types:       ");
+        std::print("Types:  ");
         for (const auto& var : vec) {
             std::visit([](const auto& arg) { std::print("{} ", typeid(arg).name()); }, var);
         }
         std::println();
 
         // get the sum
-        std::common_type<int, long, long long, float, double>::type res;
+        std::common_type<int, long, long long, float, double>::type res{};
         std::println("Type of Sum: {}", typeid(res).name());
 
         for (const auto& var : vec) {
@@ -267,7 +285,7 @@ namespace {
 
     void variant_09() {
 
-        // Inspecting container according to what types are currently present
+        // inspecting a container according to what types are currently present
 
         using VariantType = std::variant<int, double, std::string>;
 
@@ -288,7 +306,7 @@ namespace {
 
     void variant_10() {
 
-        // inspecting container to find content by both type and value
+        // inspecting a container to find content by both type and value
 
         using VariantType = std::variant<int, double, std::string>;
 
@@ -298,7 +316,7 @@ namespace {
             vec.begin(),
             vec.end(),
             [](const auto& var) {
-                return std::holds_alternative<int>(var) and std::get<int>(var) == 789;
+                return std::holds_alternative<int>(var) && std::get<int>(var) == 789;
             }
         );
 
@@ -308,15 +326,15 @@ namespace {
     // -------------------------------------------------------------------
 
     template<class... Ts>
-    struct Overload : Ts... { using Ts::operator()...; };
+    struct overloaded : Ts... { using Ts::operator()...; };
     
-    template<class... Ts> Overload(Ts...) -> Overload<Ts...>;
+    template<class... Ts> overloaded(Ts...) -> overloaded<Ts...>;
 
     void variant_11() {
 
         std::variant<int, double, std::string> var{ "Hello" };
 
-        std::visit(Overload{
+        std::visit(overloaded{
             [](const int& i) { std::println("const int&: {}", i); },
             [](const double& f) { std::println("const double&: {}", f); },
             [](const std::string& s) { std::println("const std::string&: {}", s); }
@@ -326,7 +344,7 @@ namespace {
 
         var = 123;
 
-        std::visit(Overload{
+        std::visit(overloaded{
             [](const int& i) { std::println("const int&: {}", i); },
             [](const double& f) { std::println("const double&: {}", f); },
             [](const std::string& s) { std::println("const std::string&: {}", s); }
@@ -341,7 +359,7 @@ namespace {
 
         std::variant<int, double, std::string> var{ "Hello" };
 
-        Overload overloadSet {
+        overloaded overloadSet {
             [](const int& i) { std::println("const int&: {}", i); },
             [](const double& f) { std::println("const double&: {}", f); },
             [](const std::string& s) { std::println("const std::string&: {}", s); }
