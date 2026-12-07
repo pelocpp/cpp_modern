@@ -4,7 +4,8 @@
 
 ---
 
-[Quellcode](MoveSemantics.cpp)
+[Quellcode 1 - Allgemeines Beispiel](MoveSemantics.cpp)<br />
+[Quellcode 2 - Kopieren oder Verschieben bei Konstruktor-Argumenten](MoveSemantics_Constructors.cpp)<br />
 
 ---
 
@@ -14,7 +15,7 @@
   * [Realisierung](#link2)
   * [Notwendigkeit des Schlüsselworts `noexcept`](#link3)
   * [Rule of Three, Rule of Five, Rule of Zero](#link4)
-  * [Kopieren oder Verschieben? Konstruktor-Argumente im modernem C++](#link5)
+  * [Kopieren oder Verschieben? Konstruktor-Argumente in modernem C++](#link5)
 
 ---
 
@@ -130,7 +131,7 @@ generiert. Deklarieren oder definieren Sie dann keine Operationen der *Rule of T
 
 ---
 
-## Kopieren oder Verschieben? Konstruktor-Argumente im modernem C++ <a name="link5"></a>
+## Kopieren oder Verschieben? Konstruktor-Argumente in modernem C++ <a name="link5"></a>
 
 Mit der Technik des Verschiebens lassen sich Konstruktoren mit Parametern, die nach der Übergabe im Objekt gespeichert werden (&bdquo;Sink&rdquo;-Parameter),
 neu schreiben:
@@ -178,16 +179,11 @@ kann man nun auch
 16: };
 ```
 
-schreiben.
-
-Warum der neue Stil funktioniert
-cpp
-Contact(std::string name, std::size_t number)
-: m_name{ std::move(name) }, m_number{ number } {}
+schreiben. Warum der neue Stil funktioniert?
 
 
-  * **Lvalue**-Argument &ndash; `Contact c{ s, 1 }`:<br />`name` wird mittels Kopierkonstruktor aus `s` erstellt und anschließend in `m_name` verschoben (move).<br />Kosten: 1 Kopie + 1 Verschiebung.
-  * **Rvalue**-Argument &ndash; `Contact c{ "Anna", 1 }` oder `std::move(s)`:<br />`name` wird mittels Verschiebekonstruktor (move constructor) erstellt und anschließend in `m_name` verschoben.<br />Kosten: 2 Verschiebungen, keine Kopie.
+  * **Lvalue**-Argument &ndash; `Contact c{ n, 1 }`:<br />`name` wird mittels Kopierkonstruktor aus `n` erstellt und anschließend in `m_name` verschoben (`std::move`).<br />Kosten: 1 Kopie + 1 Verschiebung.
+  * **Rvalue**-Argument &ndash; `Contact c{ "Sepp", 1 }` oder `std::move(n)`:<br />`name` wird mittels Verschiebekonstruktor erstellt und anschließend in `m_name` verschoben.<br />Kosten: 2 Verschiebungen, keine Kopie.
 
 Bei der alten Variante mit `const std::string&` wird ein *Rvalue* dennoch in `m_name` kopiert;
 temporäre Objekte werden also nicht effizient genutzt.
@@ -201,11 +197,11 @@ Verwenden Sie „Pass-by-Value“ (Übergabe als Wert) in Kombination mit `std::
   * der Typ kostengünstig verschoben werden kann (z. B. `std::string`, `std::vector`, `std::unique_ptr`, ...).
 
 Wenden Sie die Regel **nicht** an, wenn:<br />
-  * Parameter, die nur gelesen, aber nicht gespeichert werden, zum Beispiel:<br />	
+  * Parameter nur gelesen, aber nicht gespeichert werden, zum Beispiel:<br />
     `bool contains(const std::string& text) const;`        // keine Kopie erforderlich
-  * Bedingtes Speichern. Wenn die Funktion das Argument nur manchmal speichert, führt die Übergabe als Wert (by value) immer zu einer Kopie – selbst dann, wenn das Argument gar nicht gespeichert wird:
+  * Bedingtes Speichern:<br />Wenn die Funktion das Argument nur manchmal speichert, führt die Übergabe als Wert (*by value*) immer zu einer Kopie &ndash; selbst dann, wenn das Argument gar nicht gespeichert wird:<br />
     `void addIfValid(std::string s);` // erzeugt bei *Lvalue*-Werten eine Kopie, auch wenn das Argument verworfen wird
-  * Bei nicht kopierbaren Typen (wie `std::unique_ptr`) drückt die Übergabe als Wert aus: &bdquo;Ich übernehme den Besitz&rdquo;:
+  * Bei **nicht** kopierbaren Typen (wie `std::unique_ptr`) drückt die Übergabe als Wert aus: &bdquo;Ich übernehme den Besitz&rdquo;:
     `Widget(std::unique_ptr<Impl> impl) : m_impl{ std::move(impl) } {}`
 
 ---
