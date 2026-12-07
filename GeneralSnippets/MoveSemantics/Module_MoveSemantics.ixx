@@ -5,6 +5,7 @@
 export module modern_cpp:move_semantics;
 
 export void main_move_semantics();
+export void main_move_semantics_constructors();
 
 // =====================================================================================
 // End-of-File

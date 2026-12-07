@@ -678,6 +678,9 @@
     <ClCompile Include="LegacyToModernity\Module_LegacyToModernity.ixx">
       <Filter>Modules</Filter>
     </ClCompile>
+    <ClCompile Include="MoveSemantics\MoveSemantics_Constructors.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
   </ItemGroup>
   <ItemGroup>
     <None Include="..\Readme.md">

@@ -18,9 +18,8 @@
   * [decltype(auto)](#link6)
   * [`auto` versus `decltype`](#link7)
   * [`auto` versus `decltype(auto)`](#link8)
-  * [Typableitung bei Template Parametern (*Template Parameter Type Deduction*)](#link9)
-  * [Möglichkeiten des Gebrauchs von `auto` im Vergleich](#link10)
-  * [Literaturhinweise](#link11)
+  * [Möglichkeiten des Gebrauchs von `auto` im Vergleich](#link9)
+  * [Literaturhinweise](#link10)
 
 ---
 
@@ -346,71 +345,7 @@ decltype(auto) getFirstCharacter(const std::string& s)
 }
 ```
 
-## Typableitung bei Template Parametern (*Template Parameter Type Deduction*) <a name="link9"></a>
-
-Der Typ von Template Parametern wird vom Übersetzer an Hand der Argumente aufgelöst,
-mit denen ein Funktionstemplate aufgerufen wird. Template Parameter, die sich aus den Argumenten nicht erschließen lassen,
-müssen folglich explizit angegeben werden.
-
-Wir betrachten ein Funktionstemplate mit drei Template Parametern:
-
-```cpp
-template <typename TReturn, typename T1, typename T2>
-TReturn add(const T1& t1, const T2& t2)
-{
-    return t1 + t2;
-}
-```
-
-Ein Aufruf mit allen drei Template Parametern sieht so aus:
-
-```cpp
-auto result = add<long, int , int>(10, 20);
-```
-
-Da sich, um bei diesem Beispiel zu bleiben, die Template Parameter für `T1` und `T2` aus den
-Werten 10 und 20 ableiten lassen können,
-kann man auch verkürzt schreiben:
-
-```cpp
-auto result = add<long>(10, 20);
-```
-
-Es ist logischerweise nur noch der Typ für den Rückgabetyp aufzuführen, da dieser von `T1` und `T2` abweichen kann.
-Dies wiederum kann nur funktionieren, wenn diejenigen Template Parameter, die der Compiler automatisch ermitteln soll,
-sich am Ende der Template Parameter Liste befinden.
-Also eine Funktionstemplate Definition in der Gestalt
-
-```cpp
-template <typename T1, typename T2, typename TReturn>
-TReturn add2(const T1& t1, const T2& t2)
-{
-    return t1 + t2;
-}
-```
-
-besitzt diese Eigenschaft nicht.
-
-*Hinweis*: Ist man auf der Suche nach einer Funktionstemplate Definition, die bei Bedarf ohne jegliche
-Spezifikationen von Datentypen beim Aufruf auskommt, so könnte man mit Default Werten für die Template Parameter arbeiten:
-
-```cpp
-template <typename TReturn = long, typename T1, typename T2>
-TReturn add(const T1& t1, const T2& t2)
-{
-    return t1 + t2;
-}
-```
-
-Jetzt ist ein Aufruf der Gestalt
-
-```cpp
-auto result = add(10, 20);
-```
-
-übersetzungsfähig.
-
-## Möglichkeiten des Gebrauchs von `auto` im Vergleich <a name="link10"></a>
+## Möglichkeiten des Gebrauchs von `auto` im Vergleich <a name="link9"></a>
 
 Wir wollen einen kurzen und prägnanten Vergleich in der Möglichkeit des Gebrauchs von `auto` geben:
 
@@ -447,7 +382,7 @@ Zusammenfassend kann man sagen:
 
 ---
 
-## Literaturhinweise <a name="link11"></a>
+## Literaturhinweise <a name="link10"></a>
 
 Die Anregungen zu diesem Code-Snippet finden sich unter anderem in
 

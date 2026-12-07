@@ -280,6 +280,7 @@
     <ClCompile Include="Module_Modern_Cpp_Exercises.ixx" />
     <ClCompile Include="MoveSemantics\Module_MoveSemantics.ixx" />
     <ClCompile Include="MoveSemantics\MoveSemantics.cpp" />
+    <ClCompile Include="MoveSemantics\MoveSemantics_Constructors.cpp" />
     <ClCompile Include="Optional\Module_Optional.ixx" />
     <ClCompile Include="Optional\Optional.cpp" />
     <ClCompile Include="PerfectForwarding\Module_PerfectForwarding.ixx" />

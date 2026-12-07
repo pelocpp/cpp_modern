@@ -76,6 +76,7 @@ int main()
         //main_modularized_standard_library();
         //main_modules_hello_world();
         //main_move_semantics();
+        main_move_semantics_constructors();
         //main_optional();
         //main_perfect_forwarding();
         //main_placement_new();

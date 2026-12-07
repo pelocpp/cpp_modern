@@ -22,7 +22,7 @@ Die Klasse `std::array` stellt im Prinzip eine dünne Hülle um ein Array im C-Sti
 Die Verwendung der Klasse `std::array` anstelle eines C-Stil Arrays bietet eine Reihe von Vorteilen:
 
 
-### 1 Komfortable Initialisierung
+### 1. Komfortable Initialisierung
 
 `std::array` unterstützt verschiedene Möglichkeiten der Initialisierung:
 
@@ -41,13 +41,13 @@ std::array arr3{ 1, 2, 3, 4, 5 };  // CTAD
 
 Dies macht die Initialisierung ausdrucksstark und komfortabel.
 
-### 2 Zuweisungen werden unterstützt
+### 2. Zuweisungen werden unterstützt
 
 Im Gegensatz zu C-Style-Arrays unterstützt `std::array` Zuweisungen mithilfe des Zuweisungsoperators.
 
 ```cpp
-std::array<int, 5> arr1;
-std::array<int, 5> arr2;
+std::array<int, 5> arr1{};
+std::array<int, 5> arr2{};
 
 arr1 = { 1, 2, 3, 4, 5 };
 arr2 = arr1;
@@ -62,7 +62,7 @@ Vorteile:
 
 Zu beachten ist, dass die Größen und Elementtypen kompatibel sein müssen.
 
-### 3 Eingebaute Vergleichsoperatoren
+### 3. Eingebaute Vergleichsoperatoren
 
 `std::array` unterstützt Vergleichsoperatoren.
 
@@ -77,9 +77,9 @@ Der Vergleich erfolgt elementweise.
 
 Bei C-Style-Arrays werden nach der impliziten Umwandlung in Zeiger die Adressen verglichen, nicht die Inhalte der Arrays.
 
-Dies ist ein besonders wichtiger Vorteil, da dadurch unerwartetes Verhalten vermieden wird.
+Dies ist ein besonders wichtiger Vorteil, da dadurch *Undefined Behaviour* vermieden wird.
 
-### 4 Zugriff auf Elemente mit Bereichsprüfung
+### 4. Zugriff auf Elemente mit Bereichsprüfung
 
 `std::array` bietet verschiedene Möglichkeiten, auf Elemente zuzugreifen:
 
@@ -103,7 +103,7 @@ Vorteile:
 - Prüfung zur Compile-Zeit bei Verwendung von `std::get<N>()` mit einem konstanten Index.
 - Bessere Möglichkeiten, Programmierfehler frühzeitig zu erkennen.
 
-### 5 Komfortabler Zugriff auf Array-Eigenschaften und Elemente
+### 5. Komfortabler Zugriff auf Array-Eigenschaften und Elemente
 
 `std::array` stellt verschiedene nützliche Member-Funktionen zur Verfügung:
 
@@ -128,9 +128,9 @@ std::println("Last: {}", arr.back());
 
 C-Style-Arrays stellen diese Member-Funktionen nicht zur Verfügung.
 
-### 6 Unterstützung von range-based for-Schleifen
+### 6. Unterstützung von Range-based `for`-Schleifen
 
-Sowohl C-Style-Arrays als auch `std::array` unterstützen range-based for-Schleifen.
+Sowohl C-Style-Arrays als auch `std::array` unterstützen  Range-based `for`-Schleifen.
 
 Allerdings bietet `std::array` zusätzlich eine einheitliche Schnittstelle zu anderen Containern der Standardbibliothek.
 
@@ -142,7 +142,7 @@ for (const auto& elem : arr) {
 
 Dies ist besonders nützlich bei der Arbeit mit generischem Code.
 
-### 7 Komfortable Verwendung als Funktionsparameter
+### 7. Komfortable Verwendung als Funktionsparameter
 
 `std::array` kann als Referenz an Funktionen übergeben werden.
 
@@ -164,7 +164,12 @@ Vorteile:
 - Der Compiler kennt den Elementtyp und die Größe des Arrays.
 - Generische Funktionen können mit unterschiedlichen Array-Größen arbeiten.
 
-### 8 Komfortable mehrdimensionale Arrays
+Nachteil:
+
+- Die Array-Größe ist Bestandteil des Typs. Damit können von einer Funktion nur Arrays mit einer bestimmten Größe ausgegeben werden. Dies lässt sich mit `std::span` umgehen bzw. verbessern.
+
+
+### 8. Komfortable mehrdimensionale Arrays
 
 `std::array` unterstützt mehrdimensionale Arrays durch Verschachtelung mehrerer `std::array`-Instanzen.
 
@@ -186,7 +191,7 @@ Vorteile:
 - Übergabe an Funktionen möglich.
 - Typsichere Darstellung mehrdimensionaler Daten.
 
-### 9 Arrays mit Objekten
+### 9. Arrays mit Objekten
 
 `std::array` kann Objekte beliebiger Typen speichern, sofern die Elemente die entsprechenden Anforderungen an Initialisierung und Operationen erfüllen.
 
@@ -206,7 +211,7 @@ Vorteile:
 
 Natürlich können auch C-Style-Arrays Objekte enthalten. Der Vorteil liegt hier in den zusätzlichen Funktionalitäten, die `std::array` bietet.
 
-### 10 Rückgabe von Arrays aus Funktionen
+### 10. Rückgabe von Arrays aus Funktionen
 
 Ein besonders wichtiger Vorteil besteht darin, dass `std::array` direkt als Rückgabewert von Funktionen verwendet werden kann.
 
@@ -227,24 +232,11 @@ Vorteile:
 
 Dies ist eine wesentliche Verbesserung gegenüber herkömmlichen C-Style-Arrays.
 
-### 11 Konvertierung von C-Style-Arrays mithilfe von `std::to_array`
+### 11. Konvertierung von C-Style-Arrays mithilfe von `std::to_array`
 
 C++20 führte `std::to_array` ein.
 
 Damit lässt sich komfortabel ein `std::array` aus einem C-Style-Array oder einer Initializer-Liste erzeugen.
-
-C++20 führt eine neue Funktion namens `std::to_array` ein (definiert in der Include-Datei `<array>`).
-Sie konvertiert ein bestimmtes Array im C-Stil in ein `std::array`-Objekt.
-Die Funktion funktioniert nur für eindimensionale Arrays. 
-
-Im Zusammenspiel mit *CTAD* (*Class Template Argument Deduction*) kann man bei
-der Definition des `std::array`-Objekts die Template Parameter weglassen, vor allem die
-bisweilen lästige Angabe der Feldlänge.
-
-
-
-
-
 
 ```cpp
 int numbers[]{ 1, 2, 3, 4, 5 };
@@ -258,7 +250,7 @@ Vorteile:
 - Automatische Ermittlung des Elementtyps und der Array-Größe.
 - Die Array-Dimensionen müssen nicht manuell angegeben werden.
 
-### 12 Integration mit `std::span`
+### 12. Integration mit `std::span`
 
 
 Die Klasse `std::span` stellt eine Hilfestellung dar, wenn man `std::array`-Objekte an Funktionen übergeben möchte.
@@ -296,7 +288,7 @@ zahlreiche Konstruktoren besitzt, die die Länge des Datenbereichs jeweils zur La
 und in einer Instanzvariablen (hier: `m_count`) ablegen.
 
 
-Deine Beispiele zeigen außerdem einen wichtigen Aspekt von modernem C++: `std::array` lässt sich nahtlos mit `std::span` kombinieren.
+*Beispiel*:
 
 ```cpp
 void printArray(std::span<const int> values)

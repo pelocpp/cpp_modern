@@ -14,6 +14,7 @@
   * [Realisierung](#link2)
   * [Notwendigkeit des Schlüsselworts `noexcept`](#link3)
   * [Rule of Three, Rule of Five, Rule of Zero](#link4)
+  * [Kopieren oder Verschieben? Konstruktor-Argumente im modernem C++](#link5)
 
 ---
 
@@ -126,6 +127,86 @@ den Kopierkonstruktor, wenn intern der Datenpuffer neu auszurichten ist!
 In diesen Fällen benötigt man keine Realisierung der *Rule of Three* oder *Rule of Five*,
 da der Compiler an Hand der Standardklassen die für diese Klassen passenden Kopier- und Verschiebeoperationen
 generiert. Deklarieren oder definieren Sie dann keine Operationen der *Rule of Three* oder *Rule of Five* für Ihre Klasse.
+
+---
+
+## Kopieren oder Verschieben? Konstruktor-Argumente im modernem C++ <a name="link5"></a>
+
+Mit der Technik des Verschiebens lassen sich Konstruktoren mit Parametern, die nach der Übergabe im Objekt gespeichert werden (&bdquo;Sink&rdquo;-Parameter),
+neu schreiben:
+
+An Stelle von beispielsweise
+
+```cpp
+01: class Contact
+02: {
+03: private:
+04:     std::string m_name;
+05:     std::size_t m_number;
+06: 
+07: public:
+08:     Contact() : m_name{}, m_number{} {}
+09: 
+10:     Contact(const std::string& name, std::size_t number)
+11:         : m_name{ name }, m_number{ number }
+12:     {}
+13: 
+14:     const auto& getName() const { return m_name; }
+15:     auto getMobileNumber() const { return m_number; }
+16: };
+```
+
+kann man nun auch 
+
+
+```cpp
+01: class Contact
+02: {
+03: private:
+04:     std::string m_name;
+05:     std::size_t m_number;
+06: 
+07: public:
+08:     Contact() : m_name{}, m_number{} {}
+09: 
+10:     Contact(std::string name, std::size_t number)
+11:         : m_name{ std::move(name) }, m_number{ number }
+12:     {}
+13: 
+14:     const auto& getName() const { return m_name; }
+15:     auto getMobileNumber() const { return m_number; }
+16: };
+```
+
+schreiben.
+
+Warum der neue Stil funktioniert
+cpp
+Contact(std::string name, std::size_t number)
+: m_name{ std::move(name) }, m_number{ number } {}
+
+
+  * **Lvalue**-Argument &ndash; `Contact c{ s, 1 }`:<br />`name` wird mittels Kopierkonstruktor aus `s` erstellt und anschließend in `m_name` verschoben (move).<br />Kosten: 1 Kopie + 1 Verschiebung.
+  * **Rvalue**-Argument &ndash; `Contact c{ "Anna", 1 }` oder `std::move(s)`:<br />`name` wird mittels Verschiebekonstruktor (move constructor) erstellt und anschließend in `m_name` verschoben.<br />Kosten: 2 Verschiebungen, keine Kopie.
+
+Bei der alten Variante mit `const std::string&` wird ein *Rvalue* dennoch in `m_name` kopiert;
+temporäre Objekte werden also nicht effizient genutzt.
+Der neue Stil erfordert im *Lvalue*-Fall eine zusätzliche (kostengünstige) Verschiebung, bietet dafür aber im *Rvalue*-Fall einen deutlichen Vorteil.
+Zudem ist nur ein einziger Konstruktor erforderlich, anstatt zwei Überladungen (`const T&` und `T&&`).
+
+*Bemerkung*:<br />
+Orientieren Sie sich an folgender Faustregel:<br />
+Verwenden Sie „Pass-by-Value“ (Übergabe als Wert) in Kombination mit `std::move`, wenn:<br />
+  * der Parameter gespeichert oder weiterverwendet wird (z. B. bei der Initialisierung von Membervariablen, beim Hinzufügen zu einem Container oder in Setter-Methoden), und
+  * der Typ kostengünstig verschoben werden kann (z. B. `std::string`, `std::vector`, `std::unique_ptr`, ...).
+
+Wenden Sie die Regel **nicht** an, wenn:<br />
+  * Parameter, die nur gelesen, aber nicht gespeichert werden, zum Beispiel:<br />	
+    `bool contains(const std::string& text) const;`        // keine Kopie erforderlich
+  * Bedingtes Speichern. Wenn die Funktion das Argument nur manchmal speichert, führt die Übergabe als Wert (by value) immer zu einer Kopie – selbst dann, wenn das Argument gar nicht gespeichert wird:
+    `void addIfValid(std::string s);` // erzeugt bei *Lvalue*-Werten eine Kopie, auch wenn das Argument verworfen wird
+  * Bei nicht kopierbaren Typen (wie `std::unique_ptr`) drückt die Übergabe als Wert aus: &bdquo;Ich übernehme den Besitz&rdquo;:
+    `Widget(std::unique_ptr<Impl> impl) : m_impl{ std::move(impl) } {}`
 
 ---
 

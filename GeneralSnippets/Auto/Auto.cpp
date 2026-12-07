@@ -84,8 +84,8 @@ namespace {
 
     // type of the ternary ?: expression is the common type
     // of its second and third argument
-    // (if both types are the same, you get a reference back)
-    auto moreFoolish(bool flag, float f, double d)
+    // (if both are lvalues of the same type, the result is an lvalue of that type)
+    auto commonTypeTernary(bool flag, float f, double d)
     {
         return (flag) ? f : d;
     }
@@ -96,7 +96,7 @@ namespace {
 
         auto value = foo(true, 123, 123.456);                  // double
 
-        auto anotherValue = moreFoolish(true, 123, 123.456);   // double
+        auto anotherValue = commonTypeTernary(true, 123, 123.456);   // double
     }
 
     // ---------------------------------------------------------------------
@@ -108,6 +108,13 @@ namespace {
 
     public:
         Contact() : m_name{}, m_number{} {}
+        //Contact(const std::string& name, std::size_t number) 
+        //    : m_name{name}, m_number{number} 
+        //{}
+
+        Contact(std::string name, std::size_t number)
+            : m_name{ std::move(name) }, m_number{ number }
+        {}
 
         const auto& getName() const { return m_name; }
         auto getMobileNumber() const { return m_number; }
@@ -212,41 +219,6 @@ namespace {
 
         auto& j{ g(x) };     // j is a reference to x  ==> 12
     }
-
-    // ---------------------------------------------------------------------
-
-    template <typename TReturn, typename T1, typename T2>
-    TReturn add1(const T1& t1, const T2& t2)
-    {
-        return t1 + t2;
-    }
-
-    template <typename T1, typename T2, typename TReturn>
-    TReturn add2(const T1& t1, const T2& t2)
-    {
-        return t1 + t2;
-    }
-
-    template <typename TReturn = long, typename T1, typename T2>
-    TReturn add3(const T1& t1, const T2& t2)
-    {
-        return t1 + t2;
-    }
-
-    void auto_10()
-    {
-        // works - specifying all template parameters
-        auto result{ add1<long, int, int>(10, 20) };
-
-        // works too - only the return template parameter type needs to be specified
-        auto result1{ add1<long>(10, 20) };
-
-        // doesn't work too - return template parameter is at wrong position
-        // auto result2{ add2<long>(10, 20) };
-
-        // works too - no template parameter type needs to be specified
-        auto result3{ add3(10, 20) };
-    }
 }
 
 void main_auto()
@@ -260,7 +232,6 @@ void main_auto()
     auto_07();
     auto_08();
     auto_09();
-    auto_10();
 }
 
 // =====================================================================================

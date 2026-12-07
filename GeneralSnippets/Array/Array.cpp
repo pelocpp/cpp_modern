@@ -36,7 +36,7 @@ namespace {
 
     void array_02() {
 
-        std::array<int, 5> arr;
+        std::array<int, 5> arr{};
 
         arr = { 1, 2, 3, 4, 5 };       // assignment with move-assignment operator
 
