@@ -28,21 +28,6 @@ namespace {
         }
     };
 
-    void lambda_01_modern()
-    {
-        std::vector<int> vec{ 1, 2, 3 };
-
-        std::for_each(
-            vec.begin(),
-            vec.end(),
-            [](int n) {
-                std::print("{} ", n);
-            }
-        );
-
-        std::println();
-    }
-
     void lambda_01_classic()
     {
         std::vector<int> vec{ 1, 2, 3 };
@@ -71,6 +56,21 @@ namespace {
         std::println();
     }
 
+    void lambda_01_modern()
+    {
+        std::vector<int> vec{ 1, 2, 3 };
+
+        std::for_each(
+            vec.begin(),
+            vec.end(),
+            [](int n) {
+                std::print("{} ", n);
+            }
+        );
+
+        std::println();
+    }
+
     void lambda_01()
     {
         lambda_01_modern();
@@ -81,7 +81,7 @@ namespace {
     // =================================================================================
     // Capture Clause
 
-    void lambda_02_01()
+    void lambda_02()
     {
         std::vector<int> vec{ 1, 2, 3 };
 
@@ -96,7 +96,7 @@ namespace {
         );
     }
 
-    void lambda_02_02()
+    void lambda_03()
     {
         int n{ 1 };
         int m{ 2 };
@@ -115,16 +115,10 @@ namespace {
         l4();
     }
 
-    void lambda_02()
-    {
-        lambda_02_01();
-        lambda_02_02();
-    }
-
     // =================================================================================
     // Generic Lambdas
 
-    void lambda_03()
+    void lambda_04()
     {
         std::vector<int> vec{ 1, 2, 3 };
 
@@ -142,7 +136,7 @@ namespace {
     // =================================================================================
     // Closure Type / Closure Object
 
-    void lambda_04_01()
+    void lambda_05_01()
     {
         std::string s{ "Hello" };
 
@@ -153,7 +147,7 @@ namespace {
         std::println();
     }
 
-    void lambda_04_01_transformed()
+    void lambda_05_01_transformed()
     {
         std::string s{ "Hello" };
 
@@ -175,7 +169,7 @@ namespace {
         std::println();
     }
 
-    void lambda_04_02()
+    void lambda_05_02()
     {
         std::string s{ "Hello" };
 
@@ -186,7 +180,7 @@ namespace {
         std::println();
     }
 
-    void lambda_04_02_transformed()
+    void lambda_05_02_transformed()
     {
         std::string s{ "Hello" };
 
@@ -208,18 +202,18 @@ namespace {
         std::println();
     }
 
-    void lambda_04()
+    void lambda_05()
     {
-        lambda_04_01();
-        lambda_04_01_transformed();
-        lambda_04_02();
-        lambda_04_02_transformed();
+        lambda_05_01();
+        lambda_05_01_transformed();
+        lambda_05_02();
+        lambda_05_02_transformed();
     }
 
     // =================================================================================
     // Trailing Return Type
 
-    void lambda_05()
+    void lambda_06()
     {
         auto getValue = [](bool condition) -> std::variant<int, std::string> {
 
@@ -237,7 +231,7 @@ namespace {
     // =================================================================================
     // mutable
 
-    void lambda_06()
+    void lambda_07()
     {
         std::size_t value{ 123 };
 
@@ -255,7 +249,7 @@ namespace {
     // =================================================================================
     // Capture Initialization (Closure Objects with state)
 
-    void lambda_07()
+    void lambda_08()
     {
         auto increment = [start = 123]() mutable -> std::size_t {
 
@@ -273,7 +267,7 @@ namespace {
     // =================================================================================
     // Storing lambdas as std::function
 
-    void lambda_08_01()
+    void lambda_09_01()
     {
         auto lambdaOne = []() { std::println("One"); };
         auto lambdaTwo = []() { std::println("Two"); };
@@ -288,7 +282,7 @@ namespace {
         }
     }
 
-    void lambda_08_02()
+    void lambda_09_02()
     {
         std::function<int(int, int, int)> lambdaWithThreeParams{
             [](int x, int y, int z) { return x + y + z; }
@@ -299,16 +293,16 @@ namespace {
         std::println("1+2+3={}", sum);
     }
 
-    void lambda_08()
+    void lambda_09()
     {
-        lambda_08_01();
-        lambda_08_02();
+        lambda_09_01();
+        lambda_09_02();
     }
 
     // =================================================================================
     // Storing lambdas as function pointer
 
-    void lambda_09_01()
+    void lambda_10_01()
     {
         auto lambda1 = []() { std::println("1"); };
         auto lambda2 = []() { std::println("2"); };
@@ -327,7 +321,7 @@ namespace {
         }
     }
 
-    void lambda_09_02()
+    void lambda_10_02()
     {
         int(*lambdaWithThreeParams)(int, int, int) {
             [](int x, int y, int z) { return x + y + z; }
@@ -338,10 +332,10 @@ namespace {
         std::println("10+11+12={}", sum);
     }
 
-    void lambda_09()
+    void lambda_10()
     {
-        lambda_09_01();
-        lambda_09_02();
+        lambda_10_01();
+        lambda_10_02();
     }
 
     // =================================================================================
@@ -365,7 +359,7 @@ namespace {
         return lambda;             // I would't do this never ever :-)
     }
 
-    void lambda_10()
+    void lambda_11()
     {
         auto outerLambda1{ helper_a() };
         auto outerLambda2{ helper_b() };
@@ -388,7 +382,7 @@ namespace {
         return result;
     };
 
-    void lambda_11()
+    void lambda_12()
     {
         constexpr auto result{ sum(10, 11) };         // sum = 21 at compile time
         constexpr auto twoPowerTen{ power(2, 10) };   // twoPowerTen = 1024 at compile time
@@ -426,9 +420,6 @@ namespace {
         }
         return temp;
         }();
-
-    void lambda_12()
-    {}
 
     // =================================================================================
     // Generalized Lambda Capture

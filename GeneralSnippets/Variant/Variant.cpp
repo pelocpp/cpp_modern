@@ -243,6 +243,46 @@ namespace {
     // -------------------------------------------------------------------
 
     void variant_08() {
+    
+        std::variant<int, double, std::string> var{ 123 };
+
+        // using a generic visitor
+        auto visitor = [](const auto& elem) {
+
+            using BaseElemType = typename std::decay<decltype (elem)>::type;
+
+            if constexpr (std::is_same<BaseElemType, int>::value)
+            {
+                std::println("=> int: {}", elem);
+            }
+            else if constexpr (std::is_same<BaseElemType, double>::value)
+            {
+                std::println("=> double: {}", elem);
+            }
+            else if constexpr (std::is_same<BaseElemType, std::string>::value)
+            {
+                std::println("=> std::string: {}", elem);
+                auto len = elem.length();
+                std::println("=> length: {}", len);
+            }
+            else
+            {
+                std::println("=> Unknown: {}", elem);
+            }
+        };
+
+        std::visit(visitor, var);
+
+        var = 123.456;
+        std::visit(visitor, var);
+
+        var = std::string{ "Hello" };
+        std::visit(visitor, var);
+    }
+
+    // -------------------------------------------------------------------
+
+    void variant_09() {
 
         std::vector<std::variant<int, long, long long, float, double>> vec
         {
@@ -283,7 +323,7 @@ namespace {
 
     // -------------------------------------------------------------------
 
-    void variant_09() {
+    void variant_10() {
 
         // inspecting a container according to what types are currently present
 
@@ -304,7 +344,7 @@ namespace {
 
     // -------------------------------------------------------------------
 
-    void variant_10() {
+    void variant_11() {
 
         // inspecting a container to find content by both type and value
 
@@ -330,7 +370,7 @@ namespace {
     
     template<class... Ts> overloaded(Ts...) -> overloaded<Ts...>;
 
-    void variant_11() {
+    void variant_12() {
 
         std::variant<int, double, std::string> var{ "Hello" };
 
@@ -355,7 +395,7 @@ namespace {
 
     // -------------------------------------------------------------------
 
-    void variant_12() {
+    void variant_13() {
 
         std::variant<int, double, std::string> var{ "Hello" };
 
@@ -387,6 +427,7 @@ void main_variant()
     variant_10();
     variant_11();
     variant_12();
+    variant_13();
 }
 
 // =====================================================================================

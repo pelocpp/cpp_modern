@@ -277,7 +277,7 @@ namespace {
             .and_then(addFive)
             .and_then(powerOfThree)
             .or_else([](const std::string& error) {
-                std::println("Error occurred: {}", error);
+                std::println("{}", error);
                 return std::expected<double, std::string>(0); // providing a default value
             }
         );
