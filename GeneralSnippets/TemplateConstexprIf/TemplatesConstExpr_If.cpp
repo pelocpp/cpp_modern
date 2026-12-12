@@ -6,7 +6,7 @@ module modern_cpp:templates_constexpr_if;
 
 import std;
 
-namespace TemplateConstExprIf {
+namespace {
 
     template <typename T>
     class Adder
@@ -53,7 +53,7 @@ namespace TemplateConstExprIf {
         }
     };
 
-    static void test_01() {
+    void templates_constexpr_if_01() {
         Adder<int> intAdder(123);
         int n = intAdder.addSingle(456);
         std::cout << n << std::endl;
@@ -82,7 +82,7 @@ namespace TemplateConstExprIf {
         std::cout << std::endl;
     }
 
-    static void test_02() {
+    void templates_constexpr_if_02() {
         Adder<int> intAdder(123);
         int n = intAdder.add(456);
         std::cout << n << std::endl;
@@ -114,9 +114,8 @@ namespace TemplateConstExprIf {
 
 void main_constexpr_if()
 {
-    using namespace TemplateConstExprIf;
-    test_01();
-    test_02();
+    templates_constexpr_if_01();
+    templates_constexpr_if_02();
 }
 
 // =====================================================================================

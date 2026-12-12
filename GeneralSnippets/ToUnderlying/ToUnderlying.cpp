@@ -24,7 +24,7 @@ namespace {
         Sunday     = 7,
     };
 
-    void test_01()
+    void to_underlying()
     {
         Color color{ Color::Blue };
         auto colorCode{ std::to_underlying(color) };
@@ -40,7 +40,7 @@ namespace {
 
 void main_to_underlying()
 {
-    test_01(); 
+    to_underlying();
 }
 
 // =====================================================================================

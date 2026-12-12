@@ -58,7 +58,7 @@ namespace {
         }
     }
 
-    static std::vector<std::reference_wrapper<std::string>> generateVector() {
+    std::vector<std::reference_wrapper<std::string>> generateVector() {
 
         std::vector<std::reference_wrapper<std::string>> names;
 

@@ -10,7 +10,7 @@ module modern_cpp:functional_programming;
 
 import std;
 
-namespace FunctionalProgramming_01 {
+namespace {
 
     // =================================================================================
 
@@ -88,7 +88,7 @@ namespace FunctionalProgramming_01 {
     // testing 'filter'
 
     // filtering even numbers in a list of numbers
-    static void test_functional_filter_01() {
+    void functional_filter_01() {
 
         std::vector<int> vec(20);
         std::generate(std::begin(vec), std::end(vec), [value = 0]() mutable {
@@ -118,7 +118,7 @@ namespace FunctionalProgramming_01 {
 
     // mapping both negative and positive values to a new vector
     // with only positive values
-    static void test_functional_map_02a()
+    void functional_map_02a()
     {
         std::vector<int> numbers = std::vector<int>{ 0, 2, -3, 5, -1, 6, 8, -4, 9 };
 
@@ -139,7 +139,7 @@ namespace FunctionalProgramming_01 {
     }
 
     // mapping list of numbers to new list with each number multiplied by 2 
-    static void test_functional_map_02b() {
+    void functional_map_02b() {
         std::vector<int> vec(20);
         std::generate(std::begin(vec), std::end(vec), [value = 0]() mutable {
             return ++value;
@@ -165,7 +165,7 @@ namespace FunctionalProgramming_01 {
     }
 
     // mapping list of strings to new list with integers 
-    static void test_functional_map_02c() {
+    void functional_map_02c() {
         std::vector<std::string> vec = { "1", "2", "3", "4", "5", "6", "7" , "8", "9", "10" };
         std::for_each(std::begin(vec), std::end(vec), [](const std::string& s) {
             std::cout << s << ' ';
@@ -185,7 +185,7 @@ namespace FunctionalProgramming_01 {
         std::cout << std::endl;
     }
 
-    static void test_functional_map_02d() {
+    void functional_map_02d() {
         std::vector<float> vec = { 1.F, 2.f, 3.f, 4.f, 5.f };
         std::for_each(std::begin(vec), std::end(vec), [](float value) {
             std::cout << value << ' ';
@@ -205,7 +205,7 @@ namespace FunctionalProgramming_01 {
         std::cout << std::endl;
     }
 
-    static void test_functional_map_02e() {
+    void functional_map_02e() {
 
         std::vector<std::string> words = {
             std::string("one"),
@@ -239,7 +239,7 @@ namespace FunctionalProgramming_01 {
     // testing 'fold'
 
     // adding the values of a vector of integers
-    static void test_functional_fold_03a()
+    void functional_fold_03a()
     {
         std::vector<int> numbers = std::vector <int>{ 0, 2, -3, 5, -1, 6, 8, -4, 9 };
 
@@ -253,7 +253,7 @@ namespace FunctionalProgramming_01 {
     }
 
     // concatenating a list of strings into a single string
-    static void test_functional_fold_03b() {
+    void functional_fold_03b() {
         std::list<std::string> words = { "Implementing", "fold", "with", "Modern", "C++" };
         std::for_each(std::begin(words), std::end(words), [](const std::string& s) {
             std::cout << s;
@@ -280,7 +280,7 @@ namespace FunctionalProgramming_01 {
     }
 
     // concatenating an array of characters into a string
-    static void test_functional_fold_03c()
+    void functional_fold_03c()
     {
         char chars[] = { 'a', 'b', 'c', 'd', 'e', 'f', 'g', 'h', 'i', 'j' };
 
@@ -297,9 +297,9 @@ namespace FunctionalProgramming_01 {
         std::cout << txt2 << std::endl; // jihgfedcba
     }
 
-    //// =================================================================================
+    // =================================================================================
 
-    static void test_functional_fmr_pattern_04a()
+    void functional_fmr_pattern_04a()
     {
         auto numbers = std::vector<int>{ 0, 2, -3, 5, -1, 6, 8, -4, 9 };
 
@@ -343,7 +343,7 @@ namespace FunctionalProgramming_01 {
         double m_price;
     };
 
-    static void test_functional_fmr_pattern_04b() {
+    void functional_fmr_pattern_04b() {
 
         std::list<Book> booksList{
             {"C", "Dennis Ritchie", 1972, 11.99 } ,
@@ -393,7 +393,7 @@ namespace FunctionalProgramming_01 {
         std::string m_author;
     };
 
-    static void test_functional_fmr_pattern_04c() {
+    void functional_fmr_pattern_04c() {
 
         std::list<Book> booksList{
             {"C", "Dennis Ritchie", 1972, 11.99 } ,
@@ -437,7 +437,7 @@ namespace FunctionalProgramming_01 {
     }
 
     // same query, using 'std::pair' utility class
-    static void test_functional_fmr_pattern_04d() {
+    void functional_fmr_pattern_04d() {
 
         std::list<Book> booksList{
             {"C", "Dennis Ritchie", 1972, 11.99 } ,
@@ -483,28 +483,26 @@ namespace FunctionalProgramming_01 {
 
 void main_functional_programming_legacy()
 {
-    using namespace FunctionalProgramming_01;
-
     // testing 'filter'
-    test_functional_filter_01();
+    functional_filter_01();
 
     // testing 'map'
-    test_functional_map_02a();
-    test_functional_map_02b();
-    test_functional_map_02c();
-    test_functional_map_02d();
-    test_functional_map_02e();
+    functional_map_02a();
+    functional_map_02b();
+    functional_map_02c();
+    functional_map_02d();
+    functional_map_02e();
 
     // testing 'fold'
-    test_functional_fold_03a();
-    test_functional_fold_03b();
-    test_functional_fold_03c();
+    functional_fold_03a();
+    functional_fold_03b();
+    functional_fold_03c();
 
     // testing 'fold-map-reduce' pattern
-    test_functional_fmr_pattern_04a();
-    test_functional_fmr_pattern_04b();
-    test_functional_fmr_pattern_04c();
-    test_functional_fmr_pattern_04d();
+    functional_fmr_pattern_04a();
+    functional_fmr_pattern_04b();
+    functional_fmr_pattern_04c();
+    functional_fmr_pattern_04d();
 }
 
 // =====================================================================================

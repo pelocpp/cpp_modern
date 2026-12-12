@@ -151,7 +151,7 @@ namespace {
         }
     }
 
-    void regex_05_datum_01()
+    void regex_05_date_01()
     {
         // example: date, non-capturing groups
 
@@ -176,7 +176,7 @@ namespace {
         }
     }
 
-    void regex_06_datum_02()
+    void regex_06_date_02()
     {
         // example: date, capturing groups
 
@@ -216,8 +216,8 @@ void main_regular_expressions()
     regex_02_capturing_groups();
     regex_03_capturing_group_vs_non_capturing_group_01();
     regex_04_capturing_group_vs_non_capturing_group_02();
-    regex_05_datum_01();
-    regex_06_datum_02();
+    regex_05_date_01();
+    regex_06_date_02();
 }
 
 // =====================================================================================

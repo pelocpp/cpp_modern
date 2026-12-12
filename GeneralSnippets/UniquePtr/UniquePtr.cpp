@@ -65,7 +65,7 @@ namespace {
 
     std::unique_ptr<int> loadUniquePointer()
     {
-        std::unique_ptr<int> ptr{ std::make_unique<int>(100) };
+        std::unique_ptr<int> ptr{ std::make_unique<int>(123) };
         return ptr;
     }
 

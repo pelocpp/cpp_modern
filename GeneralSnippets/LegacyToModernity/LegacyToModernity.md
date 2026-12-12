@@ -958,7 +958,7 @@ Achtung: Die Aussage hier lautet: **Keine** Operation oder eine Verschiebe-Opera
 ```cpp
 01: std::unique_ptr<int> getValue()
 02: {
-03:     std::unique_ptr<int> value{ std::make_unique<int>(100) };
+03:     std::unique_ptr<int> value{ std::make_unique<int>(123) };
 06:     return std::move(value);  // Bad Style - RVO is prevented
 07: }
 08: 

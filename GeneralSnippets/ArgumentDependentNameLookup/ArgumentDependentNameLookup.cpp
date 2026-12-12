@@ -11,13 +11,13 @@ namespace
     namespace MyNamespace
     {
         class MyClass {};
-        static void doSomething(MyClass) {}
-        static void doSomething() {}
+        void doSomething(MyClass) {}
+        void doSomething() {}
     }
 
     namespace MyProject
     {
-        static void argument_dependent_name_lookup_01()
+        void argument_dependent_name_lookup_01()
         {
             MyNamespace::MyClass obj;
 
@@ -28,19 +28,19 @@ namespace
             doSomething(obj);              // works too
         }
 
-        static void argument_dependent_name_lookup_02()
+        void argument_dependent_name_lookup_02()
         {
             std::cout << "Hello World" << std::endl;
         }
 
-        static void argument_dependent_name_lookup_03()
+        void argument_dependent_name_lookup_03()
         {
             using std::operator<<;
 
             std::cout << "Hello World" << std::endl;
         }
 
-        static void argument_dependent_name_lookup_04()
+        void argument_dependent_name_lookup_04()
         {
             std::operator<<(std::cout, "Hello World").operator<<(std::endl);
         }

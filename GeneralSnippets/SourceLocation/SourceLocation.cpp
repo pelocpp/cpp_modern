@@ -8,7 +8,7 @@ import std;
 
 namespace {
 
-    static void log(
+    void log(
         const std::string_view message, 
         const std::source_location location = std::source_location::current())
     {
@@ -20,7 +20,7 @@ namespace {
     }
 
     template<typename T>
-    static void function(T x)
+    void function(T x)
     {
         log(x);
     }

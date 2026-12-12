@@ -301,10 +301,10 @@ public:
 01: void test_06() {
 02: 
 03:     Printer normalPrinter{ std::cout };
-04:     normalPrinter.print(100).print(" --> ").print(123.456).print("\n");
+04:     normalPrinter.print(123).print(" --> ").print(123.456).print("\n");
 05: 
 06:     Printer errorPrinter{ std::cerr };
-07:     errorPrinter.print(654.321).print(" <== ").print(100).print("\n");
+07:     errorPrinter.print(654.321).print(" <== ").print(123).print("\n");
 08: }
 ```
 

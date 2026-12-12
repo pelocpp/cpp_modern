@@ -20,7 +20,7 @@ namespace {
         {}
     };
 
-    static void test_exception_safety()
+    void exception_safety_01()
     {
         TwoPointers tp { new int(123), new double(123.456) };
     }
@@ -39,6 +39,7 @@ namespace {
 
 void main_exception_safety()
 {
+    exception_safety_01();
 }
 
 // =====================================================================================

@@ -6,7 +6,7 @@ module modern_cpp:variadic_templates;
 
 import std;
 
-namespace VariadicTemplatesMixins {
+namespace {
 
     // ===================================================================
     // basics of "varidiac inheritance" explained
@@ -23,7 +23,7 @@ namespace VariadicTemplatesMixins {
         X(const TS&... mixins) : TS{ mixins } ... {}
     };
 
-    static void test_00()
+    void variadic_templates_mixins_00()
     {
         A a{};
         B b{};
@@ -80,7 +80,7 @@ namespace VariadicTemplatesMixins {
         }
     };
 
-    static void test_01()
+    void variadic_templates_mixins_01()
     {
         MyRepository repo{};
 
@@ -129,7 +129,7 @@ namespace VariadicTemplatesMixins {
         }
     };
 
-    static void test_02()
+    void variadic_templates_mixins_02()
     {
         using MyRepo = Repository<Slot<int>, Slot<std::string>>;
 
@@ -150,7 +150,7 @@ namespace VariadicTemplatesMixins {
     // ===================================================================
     // Variant 4: adding 'emplace' mechanism for sample class 'Person'
 
-    static void test_03_error() 
+    void variadic_templates_mixins_03_error()
     {
          // RepositoryEx < Slot<int>, Slot<int> > repo{};
          // error: 'VariadicTemplatesMixins::Slot<int>' is already a direct base
@@ -224,7 +224,7 @@ namespace VariadicTemplatesMixins {
     };
 
     // demonstrating several slots with same type
-    static void test_03()
+    void variadic_templates_mixins_03()
     {
         // again forward definition sufficient, definitions not needed
         struct Key1;
@@ -298,7 +298,7 @@ namespace VariadicTemplatesMixins {
     };
 
     // demonstrating 'emplace' mechanism
-    static void test_04()
+    void variadic_templates_mixins_04()
     {
         using MyRepo = RepositoryEx<SlotEx<Person>, SlotEx<std::string>>;
 
@@ -314,13 +314,12 @@ namespace VariadicTemplatesMixins {
 
 void main_variadic_templates_mixins()
 {
-    using namespace VariadicTemplatesMixins;
-    test_00();
-    test_01();
-    test_02();
-    test_03();
-    test_03_error();
-    test_04();
+    variadic_templates_mixins_00();
+    variadic_templates_mixins_01();
+    variadic_templates_mixins_02();
+    variadic_templates_mixins_03();
+    variadic_templates_mixins_03_error();
+    variadic_templates_mixins_04();
 }
 
 // =====================================================================================

@@ -22,7 +22,7 @@ namespace {
     X::X(int value) : m_i{ value }  // initializes m_i with value (here: 17) and m_j with 2
     {}
 
-    static void default_initialization() {
+    void default_initialization() {
         X x{};
         X y{ 17 };
     }

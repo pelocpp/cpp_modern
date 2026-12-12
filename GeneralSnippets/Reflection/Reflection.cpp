@@ -10,9 +10,9 @@ import std;
 // See the files 'Reflection_01.txt' and so on being linked in the 
 // corresponding Markdown file
 
-namespace Reflection {
+namespace {
 
-    static void test_01()
+    void reflection()
     {
         std::println("Start:");
         std::println("Done.");
@@ -23,9 +23,7 @@ namespace Reflection {
 
 void main_reflection()
 {
-    using namespace Reflection;
-
-    test_01();
+    reflection();
 }
 
 // =====================================================================================

@@ -6,7 +6,7 @@ module modern_cpp:functional_programming;
 
 import std;
 
-namespace FunctionalProgramming {
+namespace {
 
     // =================================================================================
     // Pure Functions
@@ -19,25 +19,25 @@ namespace FunctionalProgramming {
         std::size_t m_age;
     };
 
-    static void updateAge(User& user)
+    void updateAge(User& user)
     {
         user.m_age = user.m_age + 1;
     }
 
-    static User pureUpdateAge(const User& user) // cannot modify the input argument
+    User pureUpdateAge(const User& user) // cannot modify the input argument
     {
         User tmp{ user };
         tmp.m_age = tmp.m_age + 1;
         return tmp;
     }
 
-    static User pureUpdateAge2(User user)       // user is the copy of the passed object
+    User pureUpdateAge2(User user)       // user is the copy of the passed object
     {
         user.m_age = user.m_age + 1;
         return user;
     }
 
-    static void test_functional_pure_01()
+    void functional_pure_01()
     {
         User john
         {
@@ -49,7 +49,7 @@ namespace FunctionalProgramming {
         pureUpdateAge(john);
     }
 
-    static void test_functional_pure_02()
+    void functional_pure_02()
     {
         User john
         {
@@ -83,11 +83,11 @@ namespace FunctionalProgramming {
         }
     };
 
-    static void doSomething(const Function& f) {
+    void doSomething(const Function& f) {
         f();
     }
 
-    static void test_functional_pure_03() {
+    void functional_pure_03() {
         Function func{ 123 };
         doSomething(func);
     }
@@ -99,11 +99,11 @@ namespace FunctionalProgramming {
     // =====================================================================================
     // Partial application
 
-    static int add(int a, int b) {
+    int add(int a, int b) {
         return a + b;
     }
 
-    static void functional_partial_application_01()
+    void functional_partial_application_01()
     {
         auto addFive = [](int b) {
             return add(5, b);  // partially applied: a = 5
@@ -117,13 +117,13 @@ namespace FunctionalProgramming {
     // =====================================================================================
     // Partial application: Using lambda instead of free function
 
-    static auto partialAdd(int a) {
+    auto partialAdd(int a) {
         return [a](int b) {
             return a + b;
             };
     }
 
-    static void functional_partial_application_02()
+    void functional_partial_application_02()
     {
         auto addTen = partialAdd(10);
 
@@ -135,7 +135,7 @@ namespace FunctionalProgramming {
     // =====================================================================================
     // Partial application: Only using lambdas, no more free functions
 
-    static void functional_partial_application_03()
+    void functional_partial_application_03()
     {
         auto partialAdd = [](int a) {
             return [a](int b) {
@@ -153,7 +153,7 @@ namespace FunctionalProgramming {
     // =====================================================================================
     // Partial application: Generalization of partial applications
 
-    static void functional_partial_application_04()
+    void functional_partial_application_04()
     {
         auto partialAdd = [](int a) {
             return [a](int b) {
@@ -180,11 +180,11 @@ namespace FunctionalProgramming {
     // =====================================================================================
     // Partial application: More Parameters
 
-    static auto multiply(auto a, auto b, auto c) {
+    auto multiply(auto a, auto b, auto c) {
         return a * b * c;
     }
 
-    static void functional_partial_application_05()
+    void functional_partial_application_05()
     {
         auto multiply_By_5_and_10 = [](int c) {
             return multiply(5, 10, c);  // partially applied: a=5, b=10
@@ -199,31 +199,31 @@ namespace FunctionalProgramming {
     // =====================================================================================
     // No Currying
 
-    static auto addRegular(auto a, auto b) {
+    auto addRegular(auto a, auto b) {
         return a + b;
     }
 
-    static auto addCurried = [](auto a) {
+    auto addCurried = [](auto a) {
         return [a](auto b) {
             return a + b;
             };
         };
 
-    static void functional_currying_regular()
+    void functional_currying_regular()
     {
         auto result{ addRegular(5, 10) };
 
         std::println("{} ", result);  // output: 10
     }
 
-    static void functional_currying_01()
+    void functional_currying_01()
     {
         auto result{ addCurried(5)(5) };
 
         std::println("{} ", result);  // output: 10
     }
 
-    static void functional_currying_02()
+    void functional_currying_02()
     {
         auto addFive{ addCurried(5) };
 
@@ -235,18 +235,18 @@ namespace FunctionalProgramming {
     // =====================================================================================
     // More Currying
 
-    static auto addRegular(int a, int b, int c)
+    auto addRegular(int a, int b, int c)
     {
         return a + b + c;
     }
 
-    static void functional_currying_03()
+    void functional_currying_03()
     {
         auto result{ addRegular(1, 2, 3) };
         std::println("{} ", result);        // output: 6
     }
 
-    static auto addMoreCurried(int a) {
+    auto addMoreCurried(int a) {
         return [a](int b) {
             return [a, b](int c) {
                 return a + b + c;
@@ -254,13 +254,13 @@ namespace FunctionalProgramming {
             };
     }
 
-    static void functional_currying_04()
+    void functional_currying_04()
     {
         auto result{ addMoreCurried(1)(2)(3) };
         std::println("{} ", result);                 // output: 6
     }
 
-    static void functional_currying_05()
+    void functional_currying_05()
     {
         auto addToOne{ addMoreCurried(1) };
 
@@ -274,7 +274,7 @@ namespace FunctionalProgramming {
         std::println("{} ", result);                 // output: 7
     }
 
-    static void functional_currying_06()
+    void functional_currying_06()
     {
         // look behind the scenes: using lambda syntax
         auto addMoreCurried = [](int a) {
@@ -293,7 +293,7 @@ namespace FunctionalProgramming {
     // ===========================================================================
     // Currying without lambdas - an explanatory version
 
-    static void functional_currying_07()
+    void functional_currying_07()
     {
         // ===============================================================
         // look behind the scenes: using syntax with callable objects
@@ -345,7 +345,7 @@ namespace FunctionalProgramming {
         std::println("{} ", result1);
     }
 
-    static void functional_currying_08()
+    void functional_currying_08()
     {
         // ===============================================================
         // look behind the scenes: using syntax with callable objects
@@ -430,7 +430,7 @@ namespace FunctionalProgramming {
         double      m_price;
     };
 
-    static void test_functional_filter_map_reduce_01() {
+    void functional_filter_map_reduce_01() {
 
         std::list<Book> booksList
         {
@@ -475,7 +475,7 @@ namespace FunctionalProgramming {
         std::println("Titles: {}", titles);
     }
 
-    static void test_functional_filter_map_reduce_02() {
+    void functional_filter_map_reduce_02() {
 
         std::list<Book> booksList
         {
@@ -510,11 +510,9 @@ namespace FunctionalProgramming {
 
 void main_functional_programming()
 {
-    using namespace FunctionalProgramming;
-
-    test_functional_pure_01();
-    test_functional_pure_02();
-    test_functional_pure_03();
+    functional_pure_01();
+    functional_pure_02();
+    functional_pure_03();
 
     functional_partial_application_01();
     functional_partial_application_02();
@@ -532,8 +530,8 @@ void main_functional_programming()
     functional_currying_07();
     functional_currying_08();
 
-    test_functional_filter_map_reduce_01();
-    test_functional_filter_map_reduce_02();
+    functional_filter_map_reduce_01();
+    functional_filter_map_reduce_02();
 }
 
 // =====================================================================================

@@ -4,7 +4,7 @@
 
 module modern_cpp:is_transparent;
 
-namespace IsTransparent {
+namespace {
 
     // =================================================================================
     // demonstration of a problem with user defined classes and keys
@@ -32,7 +32,7 @@ namespace IsTransparent {
         }
     };
 
-    static void test_01()
+    void is_transparent_01()
     {
         std::set<Employee> employees // does not compile - enable operator< in class Employee
         {
@@ -81,7 +81,7 @@ namespace IsTransparent {
         }
     };
 
-    static void test_02()
+    void is_transparent_02()
     {
         std::set<AnotherEmployee, CompareId> employees
         {
@@ -97,7 +97,7 @@ namespace IsTransparent {
     // =================================================================================
     // demonstration of a problem with redundant type conversion operations
 
-    static void test_03()
+    void is_transparent_03()
     {
         std::set<std::string> strings;
 
@@ -110,7 +110,7 @@ namespace IsTransparent {
         auto pos = strings.find("one");
     }
 
-    static void test_04()
+    void is_transparent_04()
     {
         // using is_transparent implicitly
 
@@ -144,7 +144,7 @@ namespace IsTransparent {
         }
     };
 
-    static void test_05()
+    void is_transparent_05()
     {
         std::set<std::string, MyCompare> strings;
 
@@ -157,7 +157,7 @@ namespace IsTransparent {
     // =================================================================================
     // Prerequisites for is_transparent
 
-    static void test_06()
+    void is_transparent_06()
     {
         std::set<std::string, std::less<>> strings;   // since C++14
 
@@ -192,7 +192,7 @@ namespace IsTransparent {
         friend bool operator<(const char* a, const Key& b) { return a < b.m_s; }
     };
 
-    static void test_07()
+    void is_transparent_07()
     {
         std::set<Key> normal;
         normal.insert("one");                         // conversion (necessary)
@@ -248,7 +248,7 @@ namespace IsTransparent {
         }
     };
 
-    static void test_08()
+    void is_transparent_08()
     {
         std::set<std::string, CaseInsensitiveCompare> s = { "Alpha", "beta", "Gamma" };
 
@@ -260,16 +260,14 @@ namespace IsTransparent {
 
 void main_is_transparent()
 {
-    using namespace IsTransparent;
-
-    test_01();
-    test_02();
-    test_03();
-    test_04();
-    test_05();
-    test_06();
-    test_07();
-    test_08();
+    is_transparent_01();
+    is_transparent_02();
+    is_transparent_03();
+    is_transparent_04();
+    is_transparent_05();
+    is_transparent_06();
+    is_transparent_07();
+    is_transparent_08();
 }
 
 // =====================================================================================

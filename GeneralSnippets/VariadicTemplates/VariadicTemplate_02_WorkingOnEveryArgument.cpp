@@ -30,7 +30,7 @@ namespace VariadicTemplatesWorkingOnEveryArgument {
         std::initializer_list<int> { (doSomething(args), 0)... };
     }
 
-    static void test_01() {
+    void variadic_templates_working_on_every_argument_01() {
         doSomethingForAll(1, '!', std::string{ "ABC" }, 5.5);
         std::cout << std::endl;
     }
@@ -46,7 +46,7 @@ namespace VariadicTemplatesWorkingOnEveryArgument {
     // print-Funktion mit 2 Überladungen
     // ====================================================================
 
-    static void print() {}
+    void print() {}
 
     template <typename Head, typename ... Tail>
     void print(Head head, Tail ... tail)
@@ -55,7 +55,7 @@ namespace VariadicTemplatesWorkingOnEveryArgument {
         print(tail ...);
     }
 
-    static void test_02_01() {
+    void variadic_templates_working_on_every_argument_02_01() {
         print(1, '!', std::string("ABC"), 5.5);
         std::cout << std::endl;
     }
@@ -74,7 +74,7 @@ namespace VariadicTemplatesWorkingOnEveryArgument {
         }
     }
 
-    static void test_02_02() {
+    void variadic_templates_working_on_every_argument_02_02() {
         printEx(1, '!', std::string("ABC"), 5.5);
         std::cout << std::endl;
     }
@@ -83,9 +83,9 @@ namespace VariadicTemplatesWorkingOnEveryArgument {
 void main_variadic_templates_working_on_every_argument()
 {
     using namespace VariadicTemplatesWorkingOnEveryArgument;
-    test_01();
-    test_02_01();
-    test_02_02();
+    variadic_templates_working_on_every_argument_01();
+    variadic_templates_working_on_every_argument_02_01();
+    variadic_templates_working_on_every_argument_02_02();
 }
 
 // =====================================================================================

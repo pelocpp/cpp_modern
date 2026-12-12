@@ -51,7 +51,6 @@ namespace {
         print(vec);
     }
 
-
     void removing_elements_10()
     {
         // removing the first element equal to a certain value / C++ 20 (!)

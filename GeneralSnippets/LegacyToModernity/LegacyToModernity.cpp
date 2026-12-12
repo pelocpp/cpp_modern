@@ -515,7 +515,7 @@ namespace {
 
     std::unique_ptr<int> getValue()
     {
-        std::unique_ptr<int> value{ std::make_unique<int>(100) };
+        std::unique_ptr<int> value{ std::make_unique<int>(123) };
         return value;               // RVO !!!
         // or
         //return std::move(value);  // Bad Style - RVO is prevented
@@ -563,18 +563,21 @@ void main_legacy()
 // =======================================================================
 // Noch nicht behandelt
 
-struct Alt {
-    int x;
-    Alt() {} // Benutzerdefiniert, tut nichts!
-};
+namespace {
 
-struct Neu {
-    int x;
-    Neu() = default; // Compiler-generiert
-};
+    struct Alt {
+        int x;
+        Alt() {} // Benutzerdefiniert, tut nichts!
+    };
 
-void legacy_default_ctor() {
-    Alt a = Alt(); // a.x ist UNINITIALISIERT (Zufallswert im Speicher!)
-    Neu n = Neu(); // n.x wird garantiert mit 0 initialisiert (Value-Initialization)
-    Neu n2{};      // n.x wird garantiert mit 0 initialisiert (Value-Initialization)
+    struct Neu {
+        int x;
+        Neu() = default; // Compiler-generiert
+    };
+
+    void legacy_default_ctor() {
+        Alt a = Alt(); // a.x ist UNINITIALISIERT (Zufallswert im Speicher!)
+        Neu n = Neu(); // n.x wird garantiert mit 0 initialisiert (Value-Initialization)
+        Neu n2{};      // n.x wird garantiert mit 0 initialisiert (Value-Initialization)
+    }
 }

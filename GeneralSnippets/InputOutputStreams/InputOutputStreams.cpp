@@ -6,9 +6,9 @@ module modern_cpp:input_output_streams;
 
 import std;
 
-namespace InputOutputStreams {
+namespace {
 
-    static void test_01() {
+    void input_output_stream_01() {
 
         // input of several values with one statement
         int val1, val2;
@@ -17,7 +17,7 @@ namespace InputOutputStreams {
         std::cout << val1 << " : " << val2 << std::endl;
     }
 
-    static void test_02() {
+    void input_output_stream_02() {
 
         // output with put and write - unformatted output
         std::string s("ABC");
@@ -51,7 +51,7 @@ namespace InputOutputStreams {
         stream.clear();
     }
 
-    static void test_03() {
+    void input_output_stream_03() {
 
         int val = 0;
         std::cout << "Enter value: ";
@@ -85,7 +85,7 @@ namespace InputOutputStreams {
         std::cout << b << std::endl;     // output: "true"
     }
 
-    static void test_04() {
+    void input_output_stream_04() {
         bool b = true;
         std::cout << std::boolalpha << b << std::endl;     // output: "true"
         b = false;
@@ -101,7 +101,7 @@ namespace InputOutputStreams {
         std::cout << val << std::endl;   // output: 0x64
     }
 
-    static void test_05() {
+    void input_output_stream_05() {
         int val = 255;
         std::cout << std::showbase << std::endl;
         std::cout << std::dec << val << std::endl;  // output: 255
@@ -113,7 +113,7 @@ namespace InputOutputStreams {
         std::cout << val << std::endl;  // output: 255
     }
 
-    static void test_06() {
+    void input_output_stream_06() {
         int val = -123;
         std::cout << std::setw(10) << std::internal << val << std::endl;
         //= -     123
@@ -131,7 +131,7 @@ namespace InputOutputStreams {
         //=       987
     }
 
-    static void test_07() {
+    void input_output_stream_07() {
         // note: setw must be caller for every output seperately
         int val = 12345;
         std::cout << std::setw(10);
@@ -144,7 +144,7 @@ namespace InputOutputStreams {
         std::cout << std::right << val << std::endl;
     }
 
-    static void test_08() {
+    void input_output_stream_08() {
         // note: setfill must be reset
         int val = 12345;
         std::cout << std::setw(10) << std::setfill('.');
@@ -167,7 +167,7 @@ namespace InputOutputStreams {
         return os << "#";
     };
 
-    static void test_09() {
+    void input_output_stream_09() {
         std::cout << "Some Text " << hash << " Some Text" << std::endl;
         std::cout << "some text " << hashLambda << " some text" << std::endl;
     }
@@ -192,7 +192,7 @@ namespace InputOutputStreams {
         return elem(os);
     }
 
-    static void test_10() {
+    void input_output_stream_10() {
 
         std::cout << "AAA" << exmarks()  << "AAA" << std::endl;
         std::cout << "AAA" << exmarks(1) << "AAA" << std::endl;
@@ -204,18 +204,16 @@ namespace InputOutputStreams {
 
 void main_input_output_streams()
 {
-    using namespace InputOutputStreams;
-
-    // test_01();   // needs console input
-    test_02();
-    // test_03();   // needs console input
-    test_04();
-    test_05();
-    test_06();
-    test_07();
-    test_08();
-    test_09();
-    test_10();
+    // input_output_stream_01();   // needs console input
+    input_output_stream_02();
+    // input_output_stream_03();   // needs console input
+    input_output_stream_04();
+    input_output_stream_05();
+    input_output_stream_06();
+    input_output_stream_07();
+    input_output_stream_08();
+    input_output_stream_09();
+    input_output_stream_10();
 }
 
 // =====================================================================================

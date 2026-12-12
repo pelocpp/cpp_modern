@@ -6,10 +6,10 @@ module modern_cpp:initializer_list;
 
 import std;
 
-namespace InitializerList {
+namespace {
 
     // function using std::initializer_list
-    static int adder (std::initializer_list<int> list)
+    int adder (std::initializer_list<int> list)
     {
         int result{};
 
@@ -25,7 +25,7 @@ namespace InitializerList {
     }
 
     // delegating std::initializer_list with range based loop
-    static void print(std::initializer_list<int> list) {
+    void print(std::initializer_list<int> list) {
 
         for (const auto& value : list) {
             std::print("{} - ", value);
@@ -33,7 +33,7 @@ namespace InitializerList {
         std::println();
     }
 
-    static void test_01() {
+    void initializer_list_01() {
 
         // testing functions expecting lists in function call
         int sum = adder({ 1, 2, 3, 4, 5 });
@@ -44,7 +44,7 @@ namespace InitializerList {
 
     // =================================================================================
 
-    static void test_02() {
+    void initializer_list_02() {
 
         std::initializer_list<int> list{ 1, 2, 3, 4, 5 };
         std::vector<int> vec{ list };
@@ -78,7 +78,7 @@ namespace InitializerList {
         std::vector<Point> m_points;
     };
 
-    static void test_03() {
+    void initializer_list_03() {
 
         Polygon polygon
         {                          // c'tor Polygon - using brace initialization syntax
@@ -110,7 +110,7 @@ namespace InitializerList {
         TinyContainer(std::initializer_list<int>) {};
     };
 
-    static void test_04() {
+    void initializer_list_04() {
 
         TinyContainer tc0;                  // TinyContainer::TinyContainer()
         TinyContainer tc1{ 1, 2, 3, 4 };    // TinyContainer::TinyContainer(std::initializer_list<int>)
@@ -148,7 +148,7 @@ namespace InitializerList {
         std::println(" End of list.");
     }
 
-    static void test_05() {
+    void initializer_list_05() {
 
         // testing generic functions expecting lists
         printEx({ 11, 12, 13, 14, 15 });
@@ -175,12 +175,11 @@ namespace InitializerList {
 
 void main_initializer_list()
 {
-    using namespace InitializerList;
-    test_01(); 
-    test_02();
-    test_03();
-    test_04();
-    test_05();
+    initializer_list_01(); 
+    initializer_list_02();
+    initializer_list_03();
+    initializer_list_04();
+    initializer_list_05();
 }
 
 // =====================================================================================

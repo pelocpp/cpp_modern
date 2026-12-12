@@ -6,7 +6,7 @@ module modern_cpp:variadic_templates;
 
 import std;
 
-namespace VariadicTemplatesSumofSums {
+namespace {
 
     template<typename ... TContainer>
     int sumOfSums(const TContainer& ... conts) {
@@ -16,13 +16,13 @@ namespace VariadicTemplatesSumofSums {
         return std::accumulate(std::begin(sums), std::end(sums), 0);
     }
 
-    static void test_01() {
+    void variadic_templates_sum_of_sums_01() {
         std::vector<int> vec { 1, 2, 3, 4, 5  };
         int sum = std::accumulate(std::begin(vec), std::end(vec), 0);
         std::cout << "sum: " << sum << std::endl;
     }
 
-    static void test_02() {
+    void variadic_templates_sum_of_sums_02() {
         std::vector<int> vec{ 1, 2, 3, 4, 5 };
         std::deque<int> queue { 6, 7, 8, 9, 10 };
         std::list<int> list{ 11, 12, 13, 14, 15 };
@@ -34,9 +34,8 @@ namespace VariadicTemplatesSumofSums {
 
 void main_variadic_templates_sum_of_sums()
 {
-    using namespace VariadicTemplatesSumofSums;
-    test_01();
-    test_02();
+    variadic_templates_sum_of_sums_01();
+    variadic_templates_sum_of_sums_02();
 }
 
 // =====================================================================================

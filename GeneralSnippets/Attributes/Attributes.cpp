@@ -8,14 +8,14 @@ import std;
 
 // #define DEMONSTRATE_WARNINGS_AND_ERRORS   1
 
-namespace StandardAttributes {
+namespace {
 
-    [[ nodiscard ]] static int discard_test()
+    [[ nodiscard ]] int discard_test()
     {
         return 123;
     }
 
-    static void test_01()
+    void test_01()
     {
         int result = discard_test();
 
@@ -26,11 +26,11 @@ namespace StandardAttributes {
 #endif
     }
 
-    [[ noreturn ]] static void criticalFunction() {
+    [[ noreturn ]] void criticalFunction() {
         throw "error";
     }
 
-    static void not_yet_ready()
+    void not_yet_ready()
     {
         // set debug mode in compiler or 'R'
         [[ maybe_unused ]] char mg_brk = 'D';
@@ -39,7 +39,7 @@ namespace StandardAttributes {
         // or error on this unused variable
     }
 
-    static void not_yet_ready_too()
+    void not_yet_ready_too()
     {
         // set debug mode in compiler or 'R'
         char mg_brk = 'D';
@@ -51,15 +51,15 @@ namespace StandardAttributes {
     struct [[ deprecated ]] Struct {};
 
     // for Functions
-    [[ deprecated("Reason for deprecation") ]] static void f() {}
+    [[ deprecated("Reason for deprecation") ]] void f() {}
 
     // for namespaces
     namespace [[ deprecated ]] any_namespace {}
 
-    // For variables (including static data members)
+    // For variables (including data members)
     [[ deprecated ]] int x;
 
-    [[ deprecated ]] static void test_deprecated()
+    [[ deprecated ]] void test_deprecated()
     {
         Struct s{};
         f();
@@ -67,7 +67,7 @@ namespace StandardAttributes {
     }
 #endif
 
-    static void complicatedSwitch(int n)
+    void complicatedSwitch(int n)
     {
         switch (n)
         {
@@ -84,11 +84,6 @@ namespace StandardAttributes {
             std::cout << "Undefined Digit" << std::endl;
         }
     }
-}
-
-void main_attributes()
-{
-    using namespace StandardAttributes;
 }
 
 // =====================================================================================
