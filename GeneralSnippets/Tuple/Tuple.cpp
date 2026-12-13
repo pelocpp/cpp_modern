@@ -57,14 +57,12 @@ namespace {
 
     static std::string rowToString(const Row& row)
     {
-        int n = std::get<0>(row);
-        char ch = std::get<1>(row);
-        double d = std::get<2>(row);
-        std::string s = std::get<3>(row);
+        int id = std::get<0>(row);
+        char abbr = std::get<1>(row);
+        double val = std::get<2>(row);
+        std::string name = std::get<3>(row);
 
-        return "Id: " +
-            std::to_string(n) + ", " + std::to_string(ch) + ", " +
-            std::to_string(d) + ", " + s;
+        return std::format("Id: {}, {}, {}, {}", id, abbr, val, name);
     }
 
     void tuples_02()
@@ -73,11 +71,7 @@ namespace {
         Row row2{ 11, 'B', 2.22, "Sepp" };
         Row row3{ 12, 'C', 3.33, "Hans" };
 
-        std::vector<Row> mySheet;
-
-        mySheet.push_back(row1);
-        mySheet.push_back(row2);
-        mySheet.push_back(row3);
+        std::vector<Row> mySheet{ row1, row2, row3 };
 
         for (const Row& row : mySheet) {
             std::println("{}", rowToString(row));
@@ -93,26 +87,28 @@ namespace {
         Row row2{ 11, 'B', 2.22, "Sepp" };
         Row row3{ 12, 'C', 3.33, "Hans" };
 
-        std::vector<Row> mySheet;
+        std::vector<Row> mySheet{ row1, row2, row3 };
 
-        mySheet.push_back(row1);
-        mySheet.push_back(row2);
-        mySheet.push_back(row3);
-
-        // C++ 17: structured binding
-        const auto& [id, abbr, val, name] = mySheet[0];
-
-        std::println("Id:    {}", id);
-        std::println("Abbr:  {}", abbr);
-        std::println("Value: {}", val);
-        std::println("Name:  {}", name);
-
-        for (const auto& [id, abbr, val, name] : mySheet)
+        // C++ 17: Structured Binding
+        // the names refer to the elements, no copy
         {
+            const auto& [id, abbr, val, name] = mySheet[0];
+
             std::println("Id:    {}", id);
             std::println("Abbr:  {}", abbr);
             std::println("Value: {}", val);
             std::println("Name:  {}", name);
+        }
+
+        // C++ 17: Structured Binding & Range based for loop
+        {
+            for (const auto& [id, abbr, val, name] : mySheet)
+            {
+                std::println("Id:    {}", id);
+                std::println("Abbr:  {}", abbr);
+                std::println("Value: {}", val);
+                std::println("Name:  {}", name);
+            }
         }
     }
 
@@ -122,18 +118,14 @@ namespace {
         Row row2{ 11, 'B', 2.22, "Sepp" };
         Row row3{ 12, 'C', 3.33, "Hans" };
 
-        std::vector<Row> mySheet;
+        std::vector<Row> mySheet{ row1, row2, row3 };
 
-        mySheet.push_back(row1);
-        mySheet.push_back(row2);
-        mySheet.push_back(row3);
-
-        // C++ 14: std::tie
         int id{};
         char abbr{};
         double val{};
         std::string name;
 
+        // copies into existing variables - no references (!)
         std::tie(id, abbr, val, name) = mySheet[0];
 
         // or (note: std::ignore)
@@ -162,11 +154,11 @@ namespace {
     void tuples_05()
     {
         // declaring tuple 
-        std::tuple <char, int, double> tuple { 'A', 123, 123.456 };
+        std::tuple <char, int, double> values{ 'A', 123, 123.456 };
 
         // retrieve number of elements with std::tuple_size
         std::println("std::tuple size: {}",
-            std::tuple_size<decltype(tuple)>::value
+            std::tuple_size<decltype(values)>::value
         );
 
         // or

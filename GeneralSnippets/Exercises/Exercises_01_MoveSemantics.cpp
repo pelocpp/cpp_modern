@@ -26,13 +26,12 @@ namespace Exercises_MoveSemantics {
                 m_values.push_back(value);
             }
 
-            friend std::ostream& operator<< (std::ostream& os, const Person& cust) {
-                os << "{ " << cust.m_name << ": ";
-                for (auto val : cust.m_values) {
-                    os << val << ' ';
+            void print() {
+                std::cout << "{ " << m_name << ": ";
+                for (auto val : m_values) {
+                    std::cout << val << ' ';
                 }
-                os << "}";
-                return os;
+                std::cout << "}" << std::endl;
             }
         };
 
@@ -53,7 +52,7 @@ namespace Exercises_MoveSemantics {
             }
 
             // print person
-            std::cout << "Person: " << dagobert << std::endl;
+            dagobert.print();
 
             // insert person into a collection
             std::vector<Person> persons;
@@ -61,7 +60,7 @@ namespace Exercises_MoveSemantics {
             // persons.push_back(std::move(dagobert));
 
             // print person again
-            std::cout << "Person: " << dagobert << std::endl;
+            dagobert.print();
         }
     }
 

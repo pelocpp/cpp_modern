@@ -8,7 +8,7 @@ import std;
 
 namespace {
 
-    // function using std::initializer_list
+    // function using std::initializer_list and std::for_each
     int adder (std::initializer_list<int> list)
     {
         int result{};
@@ -24,8 +24,8 @@ namespace {
         return result;
     }
 
-    // delegating std::initializer_list with range based loop
-    void print(std::initializer_list<int> list) {
+    // function using std::initializer_list with a range based loop
+    void print (std::initializer_list<int> list) {
 
         for (const auto& value : list) {
             std::print("{} - ", value);
@@ -52,6 +52,7 @@ namespace {
 
     // =================================================================================
 
+    // helper class Point
     class Point {
     public:
         // c'tors
@@ -67,7 +68,7 @@ namespace {
         double m_y;
     };
 
-    // container-like classes
+    // classes using std::initializer_list
     class Polygon {
     public:
         Polygon(std::initializer_list<Point> points)
@@ -90,7 +91,7 @@ namespace {
             }
         };
 
-        // same example - with brace elision
+        // same example - without additional braces around the initializer-list argument
         Polygon polygon2
         {                          // c'tor Polygon - using brace initialization syntax
             { 45.0, 45.0 },        // c'tor Point - using brace initialization syntax
@@ -107,7 +108,7 @@ namespace {
     public:
         TinyContainer() {}
         TinyContainer(int value) {}
-        TinyContainer(std::initializer_list<int>) {};
+        TinyContainer(std::initializer_list<int>) {}
     };
 
     void initializer_list_04() {
@@ -116,7 +117,7 @@ namespace {
         TinyContainer tc1{ 1, 2, 3, 4 };    // TinyContainer::TinyContainer(std::initializer_list<int>)
         TinyContainer tc2{ 1 };             // TinyContainer::TinyContainer(std::initializer_list<int>)
         TinyContainer tc3(1);               // TinyContainer::TinyContainer(int)
-        TinyContainer tc4{ };               // TinyContainer::TinyContainer()
+        TinyContainer tc4{ };               // TinyContainer::TinyContainer() - default constructor (empty initializer list)
     }
 
     // =================================================================================
@@ -135,7 +136,7 @@ namespace {
     template<typename T>
     void printExEx(std::initializer_list<T> list) {
 
-        std::print("Begin of list: ");
+        std::print("Beginning of list: ");
 
         std::for_each(
             list.begin(),

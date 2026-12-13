@@ -37,27 +37,30 @@ namespace Exercises_UtilityClasses {
         // improved generic visitor
         auto improvedVisitor = [](auto const& elem) {
 
-            using Type = decltype(elem);
+            using BaseElemType = typename std::decay<decltype (elem)>::type;
 
-            using TypeWithoutReference =
-                std::remove_reference<Type>::type;
+            //using Type = decltype(elem);
 
-            using TypeWithoutReferenceAndConst =
-                std::remove_const<TypeWithoutReference>::type;
+            //using TypeWithoutReference =
+            //    std::remove_reference<Type>::type;
 
-            if constexpr (std::is_same<TypeWithoutReferenceAndConst, int>::value == true)
+            //using TypeWithoutReferenceAndConst =
+            //    std::remove_const<TypeWithoutReference>::type;
+
+            if constexpr (std::is_same<BaseElemType, int>::value == true)
             {
-                std::cout << "int: " << elem << std::endl;
+                // std::cout << "int: " << elem << std::endl;
+                std::println("int:         {}", elem);
             }
-            else if constexpr (std::is_same<TypeWithoutReferenceAndConst, double>::value == true)
+            else if constexpr (std::is_same<BaseElemType, double>::value == true)
             {
-                std::cout << "double: " << elem << std::endl;
+                std::println("double:      {}", elem);
             }
-            else if constexpr (std::is_same<TypeWithoutReferenceAndConst, std::string>::value == true)
+            else if constexpr (std::is_same<BaseElemType, std::string>::value == true)
             {
-                std::cout << "std::string: " << elem << std::endl;
+                std::println("std::string: {}", elem);
                 std::size_t len = elem.size();
-                std::cout << "Length: " << len << std::endl;
+                std::println("Length:      {}", len);
             }
             else
             {
