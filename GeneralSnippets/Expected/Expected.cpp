@@ -1,5 +1,5 @@
 // =====================================================================================
-// Excepted.cpp // std::expected
+// Expected.cpp // std::expected
 // =====================================================================================
 
 module modern_cpp:expected;
@@ -9,7 +9,7 @@ import std;
 namespace {
 
     //==================================================================================
-    // classical implementions with error handling: using return codes
+    // classical implementations with error handling: using return codes
     
     bool divideReturnCode(double numerator, double denominator, double& result, std::string& error) {
 
@@ -23,7 +23,7 @@ namespace {
     }
 
     //==================================================================================
-    // classical implementions with error handling: using exceptions
+    // classical implementations with error handling: using exceptions
 
     double divideException(double numerator, double denominator) {
 
@@ -34,7 +34,7 @@ namespace {
         return numerator / denominator;
     }
 
-    void testDivideException()
+    void testClassicErrorHandling()
     {
         // -------------------------------------------------------------------
         // demonstrating use of return codes
@@ -44,7 +44,7 @@ namespace {
 
         bool success{ divideReturnCode(10, 0, result, error) };
         if (!success) {
-            std::println("Error: {}", error);
+            std::println("{}", error);
         }
 
         // -------------------------------------------------------------------
@@ -56,11 +56,11 @@ namespace {
         }
         catch (const std::runtime_error& error)
         {
-            std::println("Error: {}", error.what());
+            std::println("{}", error.what());
         }
         catch (const std::exception& error)
         {
-            std::println("Error: {}", error.what());
+            std::println("{}", error.what());
         }
     }
 
@@ -73,10 +73,10 @@ namespace {
             return std::unexpected{ "Error: Division by zero" };
         }
 
-        return std::expected<double, std::string> { numerator / denominator };
+        return numerator / denominator;
     }
 
-    void excepted_01()
+    void expected_01()
     {
         auto numerator = 10.0;
         auto denominator = 2.5;
@@ -92,7 +92,7 @@ namespace {
         result = divide(numerator, denominator);
 
         if (!result.has_value()) {
-            std::println("Error: {}", result.error());
+            std::println("{}", result.error());
         }
     }
 
@@ -125,7 +125,7 @@ namespace {
         );
     }
  
-    void excepted_02()
+    void expected_02()
     {
         auto numerator = 10.0;
         auto denominator = 2.5;
@@ -141,7 +141,7 @@ namespace {
         result = squareIfDivisionSuccessful(numerator, denominator);
 
         if (!result.has_value()) {
-            std::println("Error: {}", result.error());
+            std::println("{}", result.error());
         }
 
         denominator = 2.5;
@@ -157,41 +157,14 @@ namespace {
         result = squareIfDivisionSuccessfulEx(numerator, denominator);
 
         if (!result.has_value()) {
-            std::println("Error: {}", result.error());
+            std::println("{}", result.error());
         }
     }
 
     //==================================================================================
     // transform
 
-    void excepted_03()
-    {
-        auto numerator = 10.0;
-        auto denominator = 2.5;
-
-        auto result = divide(numerator, denominator);
-
-        if (result.has_value())
-        {
-            auto transformedResult = result.transform([](auto value) { return value + 1; });
-
-            // check result
-            if (transformedResult.has_value()) {
-                std::println("Result: {}", transformedResult.value());
-            }
-        }
-
-        denominator = 0.0;
-
-        result = divide(numerator, denominator);
-
-        if (!result.has_value()) {
-
-            std::println("Error: {}", result.error());
-        }
-    }
-
-    void excepted_04()
+    void expected_03()
     {
         auto numerator = 10.0;
         auto denominator = 2.5;
@@ -216,29 +189,27 @@ namespace {
 
         // check result
         if (!result.has_value()) {
-            std::println("Error: {}", result.error());
+            std::println("{}", result.error());
         }
     }
 
     //==================================================================================
-    // more chaining: or_else
+    // more chaining
 
     // add five
-    std::expected<double, std::string> addFive(double value) {
+    double addFive(double value) {
         return value + 5;
     }
 
     // to the power of three
-    std::expected<double, std::string> powerOfThree(double value) {
+    double powerOfThree(double value) {
         return value * value * value;
     }
 
     // now we are calling a dangerous function
     std::expected<double, std::string> russianRoulette(double value) {
 
-        auto remainder = static_cast<int>(value) % 2;
-
-        if (remainder == 0) {
+        if (std::fmod(value, 2.0) == 0.0) {
             return std::unexpected{ "Error: Value is multiple of Two" };
         }
         else {
@@ -246,60 +217,52 @@ namespace {
         }
     }
 
-    void excepted_05()
+    void expected_04()
     {
         auto numerator = 20.0;
         auto denominator = 2.5;         // success
         // auto denominator = 20.0;     // error
 
         auto result = divide(numerator, denominator)
-            .and_then(addFive)
-            .and_then(powerOfThree)
+            .transform(addFive)
+            .transform(powerOfThree)
             .and_then(russianRoulette)
-            .and_then(powerOfThree);
+            .transform(powerOfThree);
 
         // check
         if (result.has_value()) {
             std::println("Final Result: {}", result.value());
         }
         else {
-            std::println("Error: {}", result.error());
+            std::println("{}", result.error());
         }
     }
 
-    void excepted_06()
+    void expected_05()
     {
         auto numerator = 20.0;
         auto denominator = 0.0;
 
         // use 'or_else' to handle errors
         auto errorResult = divide(numerator, denominator)
-            .and_then(addFive)
-            .and_then(powerOfThree)
             .or_else([](const std::string& error) {
                 std::println("{}", error);
-                return std::expected<double, std::string>(0); // providing a default value
+                return std::expected<double, std::string>(0.0); // providing a default value
             }
         );
 
-        // check
-        if (errorResult.has_value()) {
-            std::println("Result: {}", errorResult.value());
-        }
-        else {
-            std::println("Error: {}", errorResult.error());
-        }
+        // no more check necessary
+        std::println("Result: {}", errorResult.value());
     }
 }
 
 void main_expected()
 {
-    excepted_01();   // std::expected
-    excepted_02();   // and_then
-    excepted_03();   // transform
-    excepted_04();   // transform
-    excepted_05();   // chaining of 'and_then'
-    excepted_06();   // or_else
+    expected_01();   // std::expected
+    expected_02();   // and_then
+    expected_03();   // transform
+    expected_04();   // chaining of 'and_then'
+    expected_05();   // chaining with or_else
 }
 
 // =====================================================================================
