@@ -15,13 +15,14 @@ namespace {
 
     public:
         // c'tors
-        Complex() : Complex {0.0, 0.0}{}
+        Complex() : Complex { 0.0, 0.0 } {}
 
-        /* explicit */ Complex(double real) :   // remove or add keyword 'explicit'
-            m_real{ real }, m_imag{} {}
+        // experiment: remove the comment markers around 'explicit'
+        /* explicit */ Complex(double real) : Complex{ real, 0.0 } {}
 
         Complex(double real, double imag) :
-            m_real{ real }, m_imag{ imag } {}
+            m_real{ real }, m_imag{ imag } 
+        {}
 
         // comparison operator
         bool operator == (const Complex& rhs) const
@@ -33,17 +34,20 @@ namespace {
 
 void main_explicit_keyword()
 {
-    // a Complex object
     Complex c{ 3.0, 0.0 };
-    
+
     if (c == 3.0)  // remove or add cast '(Complex)'
     {
-        std::cout << "Same objects" << std::endl;
+        std::println("Equal objects");
     }
     else
     {
-        std::cout << "Not same objects" << std::endl;
+        std::println("Different objects");
     }
+
+    // Without 'explicit': 3.0 is implicitly converted to Complex{ 3.0 }.
+    // With 'explicit':    The line does not compile !!!
+    //                     Write 'c == Complex{ 3.0 }' instead.
 }
 
 // =====================================================================================

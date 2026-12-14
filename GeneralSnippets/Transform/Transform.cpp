@@ -15,7 +15,7 @@ namespace {
     void transform_01()
     {
         // very simple phone book
-        std::println("List of Entries: ");
+        std::println("List of Entries:");
 
         std::unordered_map<std::string, std::size_t> phonebook
         {
@@ -29,6 +29,8 @@ namespace {
         }
 
         std::vector<std::string> names(phonebook.size());  // set size of vector (!)
+
+                                                           // transform overwrites existing elements, it does not append
 
         // std::transform on a single range - retrieve names from phonebook
         std::transform(
@@ -62,7 +64,7 @@ namespace {
             std::println("{}: {}", name, number);
         }
 
-        std::vector<std::string> names;    // empty vector (!)
+        std::vector<std::string> names;        // empty vector (!)
 
         // std::transform on a single range - retrieve names from phonebook
         std::transform(
@@ -84,23 +86,23 @@ namespace {
     {
         std::vector<std::string> persons
         {
-            std::string{ "Hans Meier" },
-            std::string{ "Hubert Mueller" },
-            std::string{ "Franz Schneider" }
+            { "Hans Meier" },
+            { "Hubert Mueller" },
+            { "Franz Schneider" }
         };
 
         std::vector<std::size_t> numbers{ 12345678, 87654321, 81726354 };
 
         std::unordered_map<std::string, std::size_t> contacts;
 
-        // std::transform on two ranges - create contacts from separate informations
+        // std::transform on two ranges - create contacts from separate information
         std::transform(
             persons.cbegin(),
             persons.cend(),
             numbers.cbegin(),
             std::inserter(contacts, contacts.end()),
             [](const std::string& person, std::size_t number) {
-                return std::pair<const std::string, std::size_t>{ person, number };
+                return std::pair{ person, number };
             }
         );
 

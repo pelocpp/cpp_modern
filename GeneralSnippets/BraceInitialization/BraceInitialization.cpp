@@ -15,8 +15,11 @@ namespace {
         double dval{ 123.456 };
         int ival{ 123 };
 
-        double d1 = ival;      // Compiles
-        // double d2{ ival };  // Error: "conversion from 'int' to 'double' requires a narrowing conversion"
+        double d1 = ival;                  // compiles
+        // double d2{ ival };              // error: "conversion from 'int' to 'double' requires a narrowing conversion"
+
+        int i1 = static_cast<int>(dval);   // compiles, fraction is silently lost
+        // int i2{ dval };                 // error: "conversion from 'double' to 'int' requires a narrowing conversion"
     }
 
     // =================================================================================
@@ -28,14 +31,13 @@ namespace {
         float f{};                 // f equals 0.0
         double d{};                // d equals 0.0
         unsigned long l{};         // l equals 0
-        std::size_t i{};                // i equals 0
+        std::size_t i{};           // i equals 0
 
         std::println("n: {}", n);
         std::println("f: {}", f);
         std::println("d: {}", d);
         std::println("l: {}", l);
         std::println("i: {}", i);
-
     }
 
     // =================================================================================
@@ -43,11 +45,11 @@ namespace {
 
     void brace_initialization_02()
     {
-        int n{ 1 };                // n equals 1
-        float f{ 2.5f };           // f equals 2.5
-        double d{ 3.5 };           // d equals 3.5
-        unsigned long l{ 4l };     // l equals 4
-        std::size_t i{ 5 };             // i equals 5
+        int n{ 1 };                 // n equals 1
+        float f{ 2.5f };            // f equals 2.5
+        double d{ 3.5 };            // d equals 3.5
+        unsigned long l{ 4UL };     // l equals 4
+        std::size_t i{ 5 };         // i equals 5
 
         std::println("n: {}", n);
         std::println("f: {}", f);
@@ -68,16 +70,16 @@ namespace {
     void brace_initialization_03()
     {
         [[ maybe_unused]]
-        struct Struct obj0;                           // uninitialized !!!
+        Struct obj0;                           // uninitialized !!!
 
-        struct Struct obj1 {};                        // obj1.m_i => 0, obj1.m_j => 0
+        Struct obj1 {};                        // obj1.m_i => 0, obj1.m_j => 0
 
-        struct Struct obj2 { 1, 2 };                  // obj2.m_i => 1, obj2.m_j => 2
+        Struct obj2 { 1, 2 };                  // obj2.m_i => 1, obj2.m_j => 2
 
         // designated initializer syntax
-        struct Struct obj3 { .m_i = 1, .m_j = 2 };    // obj2.m_i => 1, obj2.m_j => 2
+        Struct obj3 { .m_i = 1, .m_j = 2 };    // obj3.m_i => 1, obj3.m_j => 2
 
-        struct Struct obj4 { 3 };                     // obj3.m_i => 3, obj3.m_j => 0
+        Struct obj4 { 3 };                     // obj4.m_i => 3, obj4.m_j => 0
         // gcc: warning:
         // missing initializer for member 'Struct::m_j'
     }
@@ -93,7 +95,7 @@ namespace {
 
     void brace_initialization_04()
     {
-        struct StructWithCTor obj { 5, 6 };        // obj.m_i => 10, obj.m_j => 12
+        StructWithCTor obj { 5, 6 };        // obj.m_i => 10, obj.m_j => 12
     }
 
     // =================================================================================
@@ -123,9 +125,9 @@ namespace {
     public:
         AnotherClass() : m_a{ }, m_b{ } {}
 
-        AnotherClass(int a, double b = 0.0) : m_a{ a }, m_b{ b } {}
+        explicit AnotherClass(int a, double b = 0.0) : m_a{ a }, m_b{ b } {}
 
-        void operator() () { std::println("a: {}, b: {}", m_a, m_b); }
+        void print() const { std::println("a: {}, b: {}", m_a, m_b); }
     };
 
     void brace_initialization_06()
@@ -134,9 +136,9 @@ namespace {
         AnotherClass obj2{ 123, 123.456 };
         AnotherClass obj3{ 123 };
 
-        obj1();
-        obj2();
-        obj3();
+        obj1.print();
+        obj2.print();
+        obj3.print();
     }
 
     // =================================================================================
@@ -188,12 +190,12 @@ namespace {
         double* pd{ new double[5] { 1.0, 2.0, 3.0, 4.0, 5.0 } };
 
         for (std::size_t i{}; i != 5; i++) {
-            std::println("{}, ", pi[i]);
+            std::print("{}, ", pi[i]);
         }
         std::println();
 
         for (std::size_t i{}; i != 5; i++) {
-            std::println("{}, ", pi[i]);
+            std::print("{}, ", pd[i]);
         }
         std::println();
 
@@ -213,9 +215,9 @@ namespace {
 
         int intArray3[]  { 1, 2, 3, 4, 5, 6, 7, 8, 9, 10 };
 
-        int intArray4[10]{ 1, 2, 3 };
+        int intArray4[10]{ 1, 2, 3 };      // 1, 2, 3, 0, 0, 0, .....
 
-        int intArray5[10]{ 1 };
+        int intArray5[10]{ 1 };            // 1, 0, 0, ... (not ten ones!)
 
         int intArray6[10]{ 0 };
 
@@ -225,18 +227,18 @@ namespace {
     // =================================================================================
     // Nested Structures / *Brace Elision*
 
-    // POD - C-kompatibel
+    // Aggregate --- C-compatible
     struct Point
     {
         int x;
         int y;
     };
 
-    // POD // C-kompatibel
+    // Aggregate --- C-compatible
     struct Rectangle
     {
-        struct Point leftUpper;
-        struct Point rightLower;
+        Point leftUpper;
+        Point rightLower;
     };
 
     void brace_initialization_10()
@@ -261,9 +263,9 @@ namespace {
         
         Inner inner2{ };                    // m_array[0] => 0 & m_array[1] => 0
         
-        Inner inner3{ { 1, 2 } };           // Direct initialization
+        Inner inner3{ { 1, 2 } };           // fully braced: inner braces initialize m_array
         
-        Inner inner4{ 1, 2 };               // Uses Brace Elision (!) of m_array
+        Inner inner4{ 1, 2 };               // uses Brace Elision (!) of m_array
     }
 
     void brace_initialization_12()
@@ -307,7 +309,7 @@ namespace {
         MyDataStruct s2{ .m_a = 123, .m_b = 123.456 };
         std::println("a: {}, b: {}", s2.m_a, s2.m_b);
 
-        // initialization of public attributes of an arbitrary object
+        // MyDataClass is an aggregate (no constructors, no private members)
         MyDataClass obj1{ 123, 123.456 };
         MyDataClass obj2{ 456, 654.321 };
         obj1();

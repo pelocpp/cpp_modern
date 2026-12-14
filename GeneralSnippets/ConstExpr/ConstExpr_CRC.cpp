@@ -15,7 +15,7 @@
 
 module;
 
-#include <cstdint>   // for uint8_t
+#include <cstdint>   // for std::uint8_t
 
 module modern_cpp:const_expr;
 
@@ -23,49 +23,60 @@ import std;
 
 namespace {
 
-    constexpr uint8_t MY_POLYNOM = 0x07;
-    constexpr int TABLE_SIZE = 256;
+    // CRC-8 polynomial x^8 + x^2 + x + 1
+    constexpr std::uint8_t CrcPolynomial{ 0x07 };
+    constexpr std::size_t TableSize{ 256 };
 
-    template<uint8_t POLYNOM>
+    // Lookup table, computed by the compiler
+    template<std::uint8_t POLYNOM>
     constexpr auto crcTable{
-        []() {
-            std::array<uint8_t, TABLE_SIZE> A{};
-            for (int i = 0; i < TABLE_SIZE; i++) {
-                A[i] = i;
+        [] () {
+            std::array<std::uint8_t, TableSize> table{};
+            for (int i = 0; i < TableSize; i++) {
+                table[i] = i;
                 for (int j = 0; j < 8; j++) {
-                    if ((A[i] & 0x80) != 0) {
-                        A[i] = (uint8_t)((A[i] << 1) ^ POLYNOM);
+                    if ((table[i] & 0x80) != 0) {
+                        table[i] = (std::uint8_t)((table[i] << 1) ^ POLYNOM);
                     }
                     else {
-                        A[i] <<= 1;
+                        table[i] <<= 1;
                     }
                 }
             }
-            return A;
+            return table;
         }()
     };
 
     constexpr auto tableBy10 = crcTable<10>;
     constexpr auto tableBy20 = crcTable<20>;
 
+    static_assert(tableBy10 != tableBy20);
+
+    // usable at compile time and at run time
     constexpr auto calcCRC(std::string_view data) {
-        uint8_t checksum{};
-        auto len{ data.size() };
-        for (std::size_t i{}; i != len; ++i) {
-            checksum = crcTable<MY_POLYNOM>[data[i] ^ checksum];
+
+        std::uint8_t checksum{};
+        for (char ch : data) {
+            auto byte{ static_cast<std::uint8_t>(ch) };
+            checksum = crcTable<CrcPolynomial>[byte ^ checksum];
         }
+
         return checksum;
     }
 
-    void main_constexpr_crc()
-    {
-        constexpr uint8_t checksum{ calcCRC("Hello World") };
-        std::println("Checksum is: {}", checksum);
+    // tested by the compiler: standard check value for CRC-8
+    static_assert(calcCRC("123456789") == 244);
+}
 
-        // print table
-        for (std::size_t i{}; i != TABLE_SIZE; ++i) {
-            std::println("{:03}: {}", i, crcTable<MY_POLYNOM>[i]);
-        }
+void main_constexpr_crc()
+{
+    // 'constexpr' here forces evaluation at compile time
+    constexpr std::uint8_t checksum{ calcCRC("Hello World") };
+    std::println("Checksum is: {:#04x}", checksum);
+
+    // print table
+    for (std::size_t i{}; i != TableSize; ++i) {
+        std::println("{:03}: {}", i, crcTable<CrcPolynomial>[i]);
     }
 }
 

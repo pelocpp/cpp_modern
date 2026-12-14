@@ -1,5 +1,5 @@
 // =====================================================================================
-// VirtualBaseClassDestructor.cpp // Virtual Base Class Destructor
+// VirtualBaseClassDestructor.cpp // Virtual Destructor in a Base Class
 // =====================================================================================
 
 module modern_cpp:virtual_base_class_destructor;
@@ -11,6 +11,9 @@ namespace {
     class Base
     {
     public:
+        // Problem: this destructor is not virtual
+        // Fix: virtual ~Base()
+
         ~Base()  // <== add keyword 'virtual' in front of this line !!!
         {
             // do some important cleanup in class Base
@@ -18,17 +21,22 @@ namespace {
         }
 
         // some virtual methods
-        virtual void doSomething() {}
+        virtual void doSomething() { std::println("Base::doSomething"); }
     };
 
     class Derived : public Base
     {
     public:
-        ~Derived()
+        // After fixing Base:
+        // <== add keyword 'override' at the end of this line !!!
+
+        ~Derived() // override
         {
             // do some important cleanup in class Derived
             std::println("d'tor Derived");
         }
+
+        void doSomething() override { std::println("Derived::doSomething"); }
     };
 }
 
@@ -36,7 +44,9 @@ void main_virtual_base_class_destructor()
 {
     Base* b = new Derived();
     // use b
-    delete b; // here's the problem!
+    b->doSomething();
+
+    delete b; // here's the problem: Undefined Behaviour: ~Base() is not virtual
 }
 
 // =====================================================================================
