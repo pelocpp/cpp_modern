@@ -88,7 +88,7 @@ int main()
         //main_reference_wrapper();
         //main_reflection();
         //main_regular_expressions();
-        //main_rvalue_lvalue();
+        main_rvalue_lvalue();
         //main_sfinae();
         //main_shared_ptr();
         //main_source_location();
