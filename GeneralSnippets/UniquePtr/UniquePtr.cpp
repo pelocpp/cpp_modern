@@ -133,6 +133,8 @@ namespace {
 
     // ===========================================================================
     // accessing the allocated memory does not necessarily require the smart pointer
+    // C++ Core Guidelines: For general use, take T* or T& arguments rather than smart pointers
+    // https://isocpp.github.io/CppCoreGuidelines/CppCoreGuidelines#rf-smart
 
     void processDataCLike(const std::string* data)
     {
