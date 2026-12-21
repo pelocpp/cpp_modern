@@ -48,22 +48,16 @@ namespace {
             std::print("The modified values of tuple are : ");
             std::println("{} - {} - {}", value1, value2, value3);
         }
+
+        // output of an entire tuple using 'std::println'
+        std::println("{}", values);
+        std::println("{}", anotherValues);
     }
 
     // =======================================================
     // demonstrating use of std::vector with std::tuple elements
 
     using Row = std::tuple<int, char, double, std::string>;
-
-    static std::string rowToString(const Row& row)
-    {
-        int id = std::get<0>(row);
-        char abbr = std::get<1>(row);
-        double val = std::get<2>(row);
-        std::string name = std::get<3>(row);
-
-        return std::format("Id: {}, {}, {}, {}", id, abbr, val, name);
-    }
 
     void tuples_02()
     {
@@ -73,8 +67,8 @@ namespace {
 
         std::vector<Row> mySheet{ row1, row2, row3 };
 
-        for (const Row& row : mySheet) {
-            std::println("{}", rowToString(row));
+        for (const Row& row : mySheet) {    
+            std::println("{}", row);
         }
     }
 
@@ -89,8 +83,7 @@ namespace {
 
         std::vector<Row> mySheet{ row1, row2, row3 };
 
-        // C++ 17: Structured Binding
-        // the names refer to the elements, no copy
+        // C++ 17: Structured Binding: the names refer to the elements, no copy
         {
             const auto& [id, abbr, val, name] = mySheet[0];
 
