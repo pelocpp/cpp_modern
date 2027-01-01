@@ -424,6 +424,27 @@ namespace {
     }
 
     // =======================================================================
+    // tripping hazard when using this constructor
+
+    class Point {
+    private:
+        int m_x;
+        int m_y;
+
+    public:
+        /*explicit*/ Point(int x = 0, int y = 0)
+            : m_x(x), m_y(y)
+        {}
+    };
+
+    void legacy_constructor_tripping_hazard() {
+
+        Point p = (1, 2);
+
+        Point p2 = { 1, 2 };
+    }
+
+    // =======================================================================
     // Move Semantics
 
     struct Handle {
@@ -436,103 +457,12 @@ namespace {
 
     int Handle::copies = 0;
 
-    void legacy_move_semantics_01()
+    void legacy_move_semantics()
     {
         Handle h1;
         Handle h2;
 
         Handle h = std::move(h1);
-    }
-
-    // double-free according to defaulted move c'tor
-
-    class Buffer {
-    public:
-        Buffer() { m_data = new char [5] {}; }
-        Buffer(Buffer&&) = default; // looks harmless
-        ~Buffer() { delete[] m_data; }
-    private:
-        char* m_data;
-    };
-
-    void legacy_move_semantics_02()
-    {
-        Buffer buffer1;
-        Buffer buffer2 = std::move(buffer1);  // crashes
-    }
-
-    // copy operation instead of moving
-
-    struct Tracer {
-
-        std::string name;
-
-        Tracer(std::string n) : name{ std::move(n) } {}
-
-        Tracer(const Tracer& other) : name(other.name) {
-            std::println("copy {}", name);
-        }
-
-        Tracer(Tracer&& other) noexcept : name{ std::move(other.name) } {
-            std::println("move");
-        }
-    };
-
-    void legacy_move_semantics_03()
-    {
-        Tracer a{ "one" };
-        Tracer b = std::move(a);        // prints "move"
-
-        const Tracer c{ "two" };
-        Tracer d = std::move(c);        // prints "copy two"
-    }
-
-    // copy operation instead of moving - one more example
-
-    std::vector<std::string> members;
-
-    void store(const std::string& s) {
-        members.push_back(std::move(s));   // looks efficient, actually copies
-    }
-
-    // Option 1: take by value and move (good if you always keep a copy)
-    //void store(std::string s) {
-    //    members.push_back(std::move(s));   // moves - one solution
-    //}
-
-    // Option 2: provide overloads
-    //void store(const std::string& s) { members.push_back(s); }
-    //void store(std::string&& s) { members.push_back(std::move(s)); }
-
-    void legacy_move_semantics_04()
-    {
-        std::string s("abc");        
-        store(s);
-        store("def");
-    }
-
-    // do not use std::move in combination with return
-
-    std::unique_ptr<int> getValue()
-    {
-        std::unique_ptr<int> value{ std::make_unique<int>(123) };
-        return value;               // RVO !!!
-        // or
-        //return std::move(value);  // Bad Style - RVO is prevented
-    }
-
-    void legacy_move_semantics_05()
-    {
-        std::unique_ptr<int> data = getValue();
-    }
-
-    void legacy_move_semantics()
-    {
-        legacy_move_semantics_01();
-        // legacy_move_semantics_02();  // crashes intentionally
-        legacy_move_semantics_03();
-        legacy_move_semantics_04();
-        legacy_move_semantics_05();
     }
 }
 
@@ -553,31 +483,10 @@ void main_legacy()
     legacy_is_transparent();
     legacy_string_view();
     legacy_initializer_list();
+    legacy_constructor_tripping_hazard();
     legacy_move_semantics();
 }
 
 // ===========================================================================
 // End-of-File
 // ===========================================================================
-
-// =======================================================================
-// Noch nicht behandelt
-
-namespace {
-
-    struct Alt {
-        int x;
-        Alt() {} // Benutzerdefiniert, tut nichts!
-    };
-
-    struct Neu {
-        int x;
-        Neu() = default; // Compiler-generiert
-    };
-
-    void legacy_default_ctor() {
-        Alt a = Alt(); // a.x ist UNINITIALISIERT (Zufallswert im Speicher!)
-        Neu n = Neu(); // n.x wird garantiert mit 0 initialisiert (Value-Initialization)
-        Neu n2{};      // n.x wird garantiert mit 0 initialisiert (Value-Initialization)
-    }
-}

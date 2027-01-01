@@ -274,7 +274,7 @@ Dasselbe gilt für lange Template-Typen wie `std::map<std::string, std::vector<i
 ##### Man beachte, was man **nicht** gewinnt
 
   * Kein Performance-Unterschied. Es wird im Wesentlichen in denselben Code übersetzt wie eine Schleife mit Iteratoren.
-  * Keine Verhaltensänderung (sofern die Umstellung korrekt durchgeführt wird).
+  * Keine Verhaltensänderung (sofern die Umstellung korrekt durchgeführt wurde).
   * Keine Fehlerbehebungen in bereits funktionierendem Code. Schleifen, die seit Jahren einwandfrei funktionieren, werden nicht plötzlich fehlerhaft.
 
 ##### Man beachte, wo Probleme auftreten können
@@ -480,7 +480,7 @@ Verwende `emplace_back` / `emplace` anstelle der Erstellung eines temporären Ob
 
 #### 3. `std::unordered_map` / `std::unordered_set`
 
-Verwende `std::unordered_map` bzw. `unordered_set` an Stelle von `std::map` bzw. `set`, wenn keine Reihenfolge (Sortierung) erforderlich ist.
+Verwende `std::unordered_map` bzw. `std::unordered_set` an Stelle von `std::map` bzw. `std::set`, wenn keine Reihenfolge (Sortierung) erforderlich ist.
 
 #### 4. Verwendung von `is_transparent`
 
@@ -536,7 +536,7 @@ auch ohne Heap zu ermöglichen.
   * Aufruf der Zielfunktion.
   * Das Summieren der Elemente mit Hilfe zweier Iteratoren-Objekte, die das Vektoren-Objekt zur Verfügung stellt.
   * Das Zerstören des temporären `std::vector`-Objekts und die Freigabe des Heap-Speichers.
-  * Rückgabe des Ergebnisses
+  * Rückgabe des Ergebnisses.
 
 Übergabe von Werten mit Klasse `std::initializer_list`: Konzeptionell umfasst dies
 
@@ -544,7 +544,12 @@ auch ohne Heap zu ermöglichen.
   * Übergabe zweier Iteratoren-Objekte (Adressen), die auf das erste und das letzte Element auf dem Stack verweisen.
   * Aufruf der Zielfunktion.
   * Das Summieren der Elemente mit Hilfe der zwei Iteratoren-Objekte, die das `std::initializer_list`-Objekt zur Verfügung stellt.
-  * Rückgabe des Ergebnisses
+  * Rückgabe des Ergebnisses.
+
+
+#### 6. Gebrauch von `noexcept`
+
+
 
 ---
 
@@ -567,12 +572,12 @@ für Variablen zu haben:
 
 Welche Vorteile bietet dieser Initialisierungsstil?
 
-##### a.) Einfache Lesbarkeit &bdquo;von links nach rechts&rdquo; 
+##### a) Einfache Lesbarkeit &bdquo;von links nach rechts&rdquo; 
 
 Im Wesentlichen besteht das Argument darin, dass sich der Standardstil in der Initialisierung von Variablen in C++
 in Richtung einer &bdquo;von links nach rechts&rdquo;-Syntax bewegt.
 
-##### b.) Initialisierungswerte müssen vorhanden sein
+##### b) Initialisierungswerte müssen vorhanden sein
 
 Eines der stärksten Argumente für den *Left-to-Right* Initialisierungsstil ist,
 dass er das Fehlen eines Initialisierungswerts für Variablen/Objekte unmöglich macht.
@@ -584,7 +589,7 @@ auto i;         // impossible, doesn't compile
 auto i = 0;     // good, i is now initialized (to 0) and can be read from
 ```
 
-##### c.) Initialisierungswerte sind bzgl. des Datentyps exakt passend
+##### c) Initialisierungswerte sind bzgl. des Datentyps exakt passend
 
 ```cpp
 float x = 123.45;        // Hmmm, 123.45 is of type double ?!?
@@ -601,7 +606,7 @@ Mit dem *Left-to-Right* Initialisierungsstil wurde überhaupt kein `double`-Wert
 Und es findet keine &bdquo;*Narrowing Conversion*&rdquo; statt.
 
 
-##### d.) Kein Leistungsoverhead
+##### d) Kein Leistungsoverhead
 
 Betrachten Sie diesen Ausdruck mit dem *Left-to-Right* Initialisierungsstil:
 
@@ -624,7 +629,7 @@ Deshalb hat der *Left-to-Right* Initialisierungsstil keine Auswirkungen auf die 
 Dieses Feature ist in C++ 14 und kleiner nicht vorhanden &ndash;
 hier sollten wir diesen Initialisierungsstil deshalb vermeiden.
 
-##### e.) Das &bdquo;*most vexing*&rdquo; Parse-Argument
+##### e) Das &bdquo;*most vexing*&rdquo; Parse-Argument
 
 ```cpp
 X x();
@@ -847,7 +852,62 @@ Es gilt: Alles auf der linken Seite einer Kette wird garantiert vor der rechten 
   Dadurch sieht `find` den bereits modifizierten String.
 
 
-#### 3. Ist Move-Semantik mein neuer Freund?
+#### 3. Stolperfalle bei Konstruktoren
+
+Worin besteht die Stolperfalle bei diesem Stück Quellcode?
+
+```cpp
+01: class Point {
+02: private:
+03:     int m_x;
+04:     int m_y;
+05: 
+06: public:
+07:     Point(int x = 0, int y = 0)
+08:         : m_x(x), m_y(y)
+09:     {}
+10: };
+11: 
+12: void test() {
+13: 
+14:     Point p = (1, 2);
+15: }
+```
+
+Die Stolperfalle besteht darin, dass `p` mit `m_x = 2` und `m_y = 0` initialisiert wird statt mit `(1, 2)`,
+weil die runden Klammern in `(1, 2)` den Komma-Operator auslösen und der Konstruktor nicht `explicit` ist.
+
+##### Warum passiert das?
+
+1. Der Komma-Operator: In C++ ist `(1, 2)` keine Parameterliste für einen Konstruktor, sondern ein geklammerter Ausdruck mit dem Komma-Operator.
+  Dieser wertet zuerst den linken Teil (`1`) aus, verwirft das Ergebnis und gibt nur den rechten Teil (`2`) zurück.
+2. Implizite Typumwandlung: Durch die Default-Werte (`int y = 0`) lässt sich der Konstruktor `Point(int x = 0, int y = 0)`
+  wie ein Konvertierungskonstruktor mit nur einem Parameter aufrufen. Da er nicht mit dem Schlüsselwort explicit versehen ist,
+  wandelt der Compiler den einzelnen `int`-Wert `2` stillschweigend über `Point(2, 0)` in ein `Point`-Objekt um.
+
+##### Wie lässt sich der Fehler verhindern?
+
+  * Geschweifte Klammern verwenden (*Uniform Initialization*):
+
+```cpp
+Point p = { 1, 2 };
+```
+
+Hier werden beide Werte tatsächlich als Argumente an den Konstruktor übergeben (`m_x = 1`, `m_y = 2`).
+
+  * Konstruktor als `explicit` markieren
+
+```cpp
+Point p = { 1, 2 };
+```
+
+Hier werden beide Werte tatsächlich als Argumente an den Konstruktor übergeben (`m_x = 1`, `m_y = 2`).
+
+Dadurch verbietet man die unbeabsichtigte Zuweisungs-Initialisierung `Point p = ...;` und
+der Compiler meldet sofort einen Fehler, falls man versehentlich runde statt geschweifte Klammern nutzt.
+
+
+#### 4. Ist Move-Semantik mein neuer Freund?
 
 Ich möchte, um Laufzeit einzusparen, die eine oder andere überflüssige Kopier-Operation in meinem Programm zu Gunsten einer Verschiebe-Operation 
 austauschen. Gibt es hier etwas zu beachten?
@@ -870,129 +930,8 @@ Beachten Sie, dass in C++98 in Code mit einem vom Benutzer deklarierten Kopierko
 keine implizite Verschiebung generiert wird.
 Dies funktioniert nur dann, wenn Sie `= default` hinzufügen.
 
-#### 3. Standardmäßig generierte (&bdquo;defaulted&rdquo;) Move-Operationen arbeiten elementweise mit flacher Kopie
-
-Bei Verwendung der standardmäßig generierten (&bdquo;*defaulted*&rdquo;) Move-Operation
-werden rohe Zeiger einfach kopiert:
-
-```cpp
-01: class Buffer {
-02: public:
-03:     Buffer() { m_data = new char [5] {}; }
-04:     Buffer(Buffer&&) = default;              // looks harmless
-05:     ~Buffer() { delete[] m_data; }
-06: private:
-07:     char* m_data;
-08: };
-```
-
-Die standardmäßig generierte Move-Operation kopiert den Zeiger,
-ohne den Zeiger im Quellobjekt auf `nullptr` zu setzen.
-Beide Objekte besitzen nun denselben Speicherbereich, was zu einem &bdquo;Double Free&rdquo;-Fehler führt.
-
-Ein manuell implementierter Move-Konstruktor muss den Zeiger des Quellobjekts zurücksetzen.
-Dies ist eine typische Falle, wenn für Klassen, die Ressourcen manuell verwalten, die Move-Operationen mittels `= default` definiert werden.
-
-#### 4. Das umgekehrte Problem: Objekte werden nicht verschoben, sondern kopiert
-
-In manchen Situationen kommen Kopien stillschweigend zum Einsatz, obwohl man ein
-Verschieben erwarten würde.
-
-Es geht hier aber weniger um Fehler als vielmehr um Beeinträchtigungen bzgl. der Performance.
-
-##### `std::move` auf einem `const`-Objekt
-
-In diesem Fall bindet die Anweisung an den Kopierkonstruktor, sodass eine Kopie erstellt wird und ein trügerisches Gefühl von Effizienz entsteht. 
-
-```cpp
-01: struct Tracer {
-02: 
-03:     std::string name;
-04: 
-05:     Tracer(std::string n) : name{ std::move(n) } {}
-06: 
-07:     Tracer(const Tracer& other) : name(other.name) {
-08:         std::println("copy {}", name);
-09:     }
-10: 
-11:     Tracer(Tracer&& other) noexcept : name{ std::move(other.name) } {
-12:         std::println("move");
-13:     }
-14: };
-15: 
-16: void test()
-17: {
-18:     Tracer a{ "one" };
-19:     Tracer b = std::move(a);        // prints "move"
-20: 
-21:     const Tracer c{ "two" };
-22:     Tracer d = std::move(c);        // prints "copy two"
-23: }
-```
-
-Noch ein zweites Beispiel: Eine etwas realistischere Version dieser Beobachtung:
-
-
-```cpp
-01: std::vector<std::string> members;
-02: 
-03: void store(const std::string& s) {
-04:     members.push_back(std::move(s));   // looks efficient, actually copies
-05: }
-```
-
-
-##### `std::move` im Zusammenspiel mit `return` 
-
-Eine Anweisung der Gestalt
-
-```cpp
-return std::move(local);
-```
-
-verhindert das Feature von RVO (*Return Value Optimization*) und erzwingt eine Verschiebung.
-
-Man könnte nun argumentieren, dass eine Verschiebe-Operation schneller ist als eine Kopier-Operation.
-Achtung: Die Aussage hier lautet: **Keine** Operation oder eine Verschiebe-Operation.
-
-```cpp
-01: std::unique_ptr<int> getValue()
-02: {
-03:     std::unique_ptr<int> value{ std::make_unique<int>(123) };
-06:     return std::move(value);  // Bad Style - RVO is prevented
-07: }
-08: 
-09: void test()
-10: {
-11:     std::unique_ptr<int> data = getValue();
-12: }
-```
-
 ---
 
 [Zurück](../../Readme.md) 
-
----
-
-## To beDone
-
-Brace - init : Siehe Chrome / Gemini: Da sind ein paar gute Tipps drin ......
-
-Details zur Auswertungsreihenfolge,
-
-implizite Verschiebung,
-
-unerwartete automatische Typableitung,
-
-
-### `= default` für triviale spezielle Member
-
-7. `static_assert` verwenden, um Annahmen zur Kompilierzeit zu dokumentieren und durchzusetzen. 
-
-9. `noexcept` verwenden, wo angebracht (insbesondere bei Verschiebeoperationen und Destruktoren).
-
----
-
-[Zurück](../../Readme.md)
 
 ---
