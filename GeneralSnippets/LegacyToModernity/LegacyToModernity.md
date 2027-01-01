@@ -11,12 +11,59 @@
 ## Inhalt
 
   * [Die Grundregeln](#link1)
+
   * [Hoher Nutzen, geringes Risiko (häufig C++11 Erweiterungen)](#link2)
+	* Versehentliches Kopieren statt Gebrauch einer Referenz
+	* Versehentliches Kopieren statt Gebrauch einer Referenz – bei Rückgabe eines Werts
+	* `nullptr` statt `NULL` / `0`
+	* Schlüsselwort `override`
+	* Bereichsbasierte `for`-Schleife und Verwendung von `auto` für Iteratoren-Boilerplate Code
+	* Verwendung von `std::unreachable()`
+	* Verwendung von `auto`: Refactoring wird einfacher
+	* Enum-Klassen statt einfacher Enums
+	* `= delete` an Stelle des Tricks mit &bdquo;privatem Kopierkonstruktor&rdquo;
+	* `using` (Alias-Deklaration) versus `typedef`
+
   * [Der größte Gewinn: Ownership und Ressourcenmanagement](#link3)
+	* Ersetze `std::auto_ptr` durch `std::unique_ptr`
+	* Klassen `std::unique_ptr` und `std::shared_ptr`
+	* Nicht-besitzende (&bdquo;non-owning&rdquo;) Rohzeiger können beibehalten werden
+	* Nutze RAII-Wrapper für Ressourcen wie Dateien, Locks oder Handles
+	* Verwenden Sie Container bzw. die STL anstelle von Eigenentwicklungen
+
   * [Performanz](#link4)
-  * [Ausdrucksstärke und Lesbarkeit](#link5) 
-  * [Standardbibliothek STL / Ersetzen von Eigenentwicklungen](#link6) 
+	* Move-Semantik (RValue-Referenzen)
+	* `emplace_back` / `emplace`
+	* `std::unordered_map` / `std::unordered_set`
+	* Verwendung von `is_transparent`
+	* `std::initializer_list` für schnellere Übergabe von Werten
+
+  * [Ausdrucksstärke und Lesbarkeit](#link5)
+	* Schlüsselwort auto: Left-to-Right Initialisierungsstil
+	* Einheitliche Initialisierung
+	* Vererbung von Konstruktoren
+	* Standard-Member-Initialisierer
+
+  * [Standardbibliothek STL / Ersetzen von Eigenentwicklungen](#link6)
+	* Lambdas anstelle von Funktor-Klassen oder `std::bind1st`/`std::bind2nd`
+	* `std::function<>` anstelle von rohen Funktionszeigern in Kombination mit `void*`-Benutzerdaten
+    * `<chrono>`, `<thread>`, `<mutex>`, `<atomic>`, `<future>` anstelle von plattformspezifischem Code (wie pthread oder Win32-APIs)
+    * `<random>` anstelle von `rand()`
+    * `std::string_view` (C++17) für schreibgeschützte / konstante Zeichenketten
+    * `std::optional` als Ersatz für Sentinel-Werte
+    * `std::variant` als Ersatz für getaggte Unions
+    * `std::any` als Ersatz für `void*`
+    * `std::filesystem` (C++17) anstelle von selbst implementierter Dateisystembehandlung
+    * Strukturierte Bindungen (*Structured Binding*) (C++17) für Paare, Tupel oder die Iteration über Maps
+    * `[[nodiscard]]`, `[[maybe_unused]]` und `[[fallthrough]]` zur selbsterklärenden Kennzeichnung der Absicht
+    * `std::expected` (C++23) zur Fehlerbehandlung ohne Exceptions
+	
   * [Verschiedenes / Stolperfallen](#link7)
+	* `constexpr` statt Makros für Konstanten und kleine Funktionen zur Kompilierzeit verwenden
+	* Verkettung von Methodenaufrufen (geändert in C++17)
+	* Stolperfalle bei Konstruktoren
+	* Ist Move-Semantik mein neuer Freund?
+
 
 ---
 
@@ -405,6 +452,10 @@ Erstelle diese Objekte mittels `std::make_unique` (ab C++14) oder `std::make_sha
 #### 3. Nicht-besitzende (&bdquo;non-owning&rdquo;) Rohzeiger können beibehalten werden
 
 Es ist nicht erforderlich, jeden Zeiger in einen Smart Pointer umzuwandeln &ndash; dies wäre eine unnötige Überkorrektur.
+
+
+Siehe dazu auch die C++ Core Guidelines: &bdquo;For general use, take `T*` or `T&` arguments rather than smart pointers&rdquo;
+([hier](https://isocpp.github.io/CppCoreGuidelines/CppCoreGuidelines#rf-smart))
 
 #### 4. Nutze RAII-Wrapper für Ressourcen wie Dateien, Locks oder Handles
 
