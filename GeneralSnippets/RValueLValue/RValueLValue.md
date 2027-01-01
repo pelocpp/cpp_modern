@@ -273,7 +273,6 @@ Das funktioniert bei `const T&` und auch bei `T&&` (*RValue*-Referenzen), nicht 
 *Ausgabe*:
 
 ```cpp
-Collection of Modern C++ Code Examples - Copyright (C) 2026 Peter Loos.
 1) Without reference: Temporary dies at the end of the statement
 c'tor: A created
 d'tor: A destroyed

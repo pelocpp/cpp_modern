@@ -549,7 +549,13 @@ auch ohne Heap zu ermöglichen.
 
 #### 6. Gebrauch von `noexcept`
 
+Wenn eine Funktion garantiert keine Exceptions wirft, kann der Compiler den Maschinencode verschlanken:
 
+* Weniger *Stack-Unwinding*-Daten<br />
+  Der Compiler muss für `noexcept`-Funktionen keine oder deutlich weniger Metadaten für das Abbauen des Aufrufstapels (*Stack Unwinding*) im Fehlerfall generieren.
+  Das reduziert die Größe der fertigen Programmdatei und schont den Instruction-Cache der CPU.
+* Besseres Inlining und Register-Nutzung<br />
+  Da der Compiler weniger mögliche Ausführungspfade (keine versteckten Sprünge in `catch`-Blöcke) berücksichtigen muss, kann er Code aggressiver optimieren.
 
 ---
 
@@ -864,7 +870,7 @@ Worin besteht die Stolperfalle bei diesem Stück Quellcode?
 05: 
 06: public:
 07:     Point(int x = 0, int y = 0)
-08:         : m_x(x), m_y(y)
+08:         : m_x{ x }, m_y{ y }
 09:     {}
 10: };
 11: 
@@ -895,14 +901,13 @@ Point p = { 1, 2 };
 
 Hier werden beide Werte tatsächlich als Argumente an den Konstruktor übergeben (`m_x = 1`, `m_y = 2`).
 
-  * Konstruktor als `explicit` markieren
+  * Konstruktor als `explicit` markieren:
 
 ```cpp
 Point p = { 1, 2 };
 ```
 
 Hier werden beide Werte tatsächlich als Argumente an den Konstruktor übergeben (`m_x = 1`, `m_y = 2`).
-
 Dadurch verbietet man die unbeabsichtigte Zuweisungs-Initialisierung `Point p = ...;` und
 der Compiler meldet sofort einen Fehler, falls man versehentlich runde statt geschweifte Klammern nutzt.
 

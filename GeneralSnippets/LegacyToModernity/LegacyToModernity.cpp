@@ -433,7 +433,7 @@ namespace {
 
     public:
         /*explicit*/ Point(int x = 0, int y = 0)
-            : m_x(x), m_y(y)
+            : m_x{ x }, m_y{ y }
         {}
     };
 
